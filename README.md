@@ -1,6 +1,6 @@
 # Outpost Reborn
 
-A browser-based, turn-based colony strategy prototype inspired by the broad design ideas of classic space-colony simulations. This is an original project and is not affiliated with or endorsed by Sierra On-Line.
+A browser-based, turn-based colony strategy prototype inspired by classic space-colony simulations. This is an original project and is not affiliated with or endorsed by Sierra On-Line.
 
 ## Play
 
@@ -14,34 +14,36 @@ Then visit http://localhost:8000.
 
 ## Current prototype
 
-- Procedural 10 × 6 planetary surface
-- Discrete turns with resource production and consumption
-- Habitat, solar array, mining rig, hydroponics, and water extractor
-- Construction costs and basic terrain restrictions
-- JSON save-file export/import
+- Seeded planetary environment: mean temperature, gravity, atmosphere, pressure, surface water, radiation, and solar flux
+- Procedurally generated 10 × 6 terrain map with local mineral and ice deposits
+- Site inspection with suitability checks before construction
+- Terrain- and deposit-dependent mining and water extraction
+- Solar output and hydroponics production affected by planetary conditions
+- Environmental life-support energy demand
+- Turn-based resource production, consumption, morale, and population growth
+- JSON save-file export/import, including migration of version 1 saves
 - Browser local-storage autosave
-- Responsive sci-fi colony dashboard
 
 ## Controls
 
 1. Select a building type in the construction queue.
-2. Click a map tile to select it.
-3. Press **Build Here** to construct the selected building.
+2. Click a map tile to inspect its terrain and deposits.
+3. Press **Build Here** when the site assessment approves the location.
 4. Press **End Turn** to resolve production and consumption.
 5. Use **Save File** to export a portable JSON save, or **Load File** to import one.
 
 ## Roadmap
 
-1. Add a proper isometric surface renderer and terrain overlays.
+1. **Planetary simulation**: terrain, deposits, temperature, atmosphere, gravity, and water availability. (Initial implementation complete.)
 2. Add technology research and construction queues.
-3. Add population housing, health, morale, and employment simulation.
-4. Add atmosphere, temperature, radiation, and planetary hazards.
+3. Add population housing, health, morale, and employment.
+4. Add atmospheric processing, radiation shielding, and planetary hazards.
 5. Add deeper industrial chains, storage limits, and logistics.
 6. Add campaign mode and scenario generation.
 
 ## Project direction
 
-The game uses discrete turns: issue orders, then advance the simulation. The intended presentation combines an atmospheric planetary colony map with technical management screens. The simulation rules will remain separate from the interface as the project grows.
+The game uses discrete turns: issue orders, then advance the simulation. The intended presentation combines an atmospheric planetary colony map with technical management screens. Simulation rules will remain separate from the interface as the project grows.
 
 ## License
 
