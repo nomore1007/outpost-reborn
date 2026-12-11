@@ -149,10 +149,12 @@ function endTurn(){
   else if(t.building==="farm"){const tf=Math.max(.25,1-Math.abs(state.planet.temperature-18)/65),wf=state.resources.water>0?1:.35;delta.food+=Math.round(28*tf*wf*foodStaff*(techBonus("agronomy")?1.25:1));delta.energy-=Math.ceil(7*foodStaff);delta.water-=Math.ceil(5*foodStaff)}
   else if(t.building==="habitat")delta.energy-=2;
   else if(t.building==="lab")delta.energy-=Math.ceil(4*researchStaff);
-  else if(t.building==="smelter"){const workers=a.smelting||0,ratio=staffRatio("smelting");const batches=Math.min(workers/6,state.resources.minerals/4,state.resources.energy/6);delta.metal+=Math.floor(batches*6);delta.minerals-=Math.ceil(batches*4);delta.energy-=Math.ceil(batches*6)}
   else if(t.building==="atmo")delta.energy-=Math.ceil(5*staffRatio("atmosphere"));
   else if(t.building==="shield")delta.energy-=5;
  });
+ const smelterCount=state.tiles.filter(t=>t.building==="smelter").length,smelterWorkers=Math.min(a.smelting||0,smelterCount*6);
+ const smeltBatches=Math.min(smelterWorkers/6,state.resources.minerals/4,state.resources.energy/6);
+ delta.metal+=Math.floor(smeltBatches*6);delta.minerals-=Math.ceil(smeltBatches*4);delta.energy-=Math.ceil(smeltBatches*6);
  delta.food-=Math.ceil(state.colony.population*.08);delta.water-=Math.ceil(state.colony.population*.06);
  const envEnergy=Math.round((state.planet.radiation/100)*Math.ceil(state.colony.population*.025)+(Math.abs(state.planet.temperature-18)>20?Math.ceil(state.colony.population*.025):0));delta.energy-=envEnergy;
  Object.entries(delta).forEach(([k,v])=>state.resources[k]=Math.max(0,state.resources[k]+v));
