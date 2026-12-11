@@ -146,7 +146,7 @@ function endTurn(){
  delta.food-=Math.ceil(state.colony.population*.08);delta.water-=Math.ceil(state.colony.population*.06);
  const envEnergy=Math.round((state.planet.radiation/100)*Math.ceil(state.colony.population*.025)+(Math.abs(state.planet.temperature-18)>20?Math.ceil(state.colony.population*.025):0));delta.energy-=envEnergy;
  Object.entries(delta).forEach(([k,v])=>state.resources[k]=Math.max(0,state.resources[k]+v));
- const researchGain=state.tiles.some(t=>t.building==="lab")?Math.max(0,Math.round((a.research||0)*.8*researchStaff*10)/10):0;
+ const researchGain=state.tiles.some(t=>t.building==="lab")?Math.max(0,Math.round((a.research||0)*.8*10)/10):0;
  if(researchGain){state.research.points+=researchGain;if(state.research.current){const tech=techs[state.research.current];if(state.research.points>=tech.cost){state.research.points-=tech.cost;state.research.completed.push(state.research.current);note("Technology completed: "+tech.name+". "+tech.desc);state.research.current=null}}}
  let short=[];if(state.resources.food===0)short.push("food");if(state.resources.water===0)short.push("water");if(state.resources.energy===0)short.push("power");
  if(short.length){state.colony.morale=Math.max(0,state.colony.morale-8*short.length);note("Critical shortage: "+short.join(", ")+". Colony morale is falling.")}else state.colony.morale=Math.min(100,state.colony.morale+1);
