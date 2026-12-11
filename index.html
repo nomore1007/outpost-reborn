@@ -9,7 +9,7 @@
 <div class="toolbar"><div><div class="eyebrow">CONSTRUCTION QUEUE</div><small id="selection">No site selected</small></div><div id="choices"></div></div>
 <div class="actions"><button id="build" disabled>QUEUE BUILD</button><button id="survey">SURVEY WORLD</button><span></span><button id="save">SAVE FILE</button><button id="load">LOAD FILE</button><button class="primary" id="end">END TURN　›</button><input id="file" type="file" accept=".json,application/json" hidden></div></section>
 <aside class="sidebar">
-<div class="panel"><h3>COLONY STATUS</h3><div class="population" id="population">120</div><small class="muted">COLONISTS · MORALE <span id="morale">72</span>%</small><div class="bar"><i id="morale-bar" style="width:72%"></i></div></div>
+<div class="panel"><h3>COLONY STATUS</h3><div class="population" id="population">120</div><small class="muted">COLONISTS · MORALE <span id="morale">72</span>%</small><div class="bar"><i id="morale-bar" style="width:72%"></i></div><small class="muted">POPULATION HEALTH <span id="health">100</span>%</small><div class="bar"><i id="health-bar" style="width:100%"></i></div></div>
 <div class="panel"><h3>PLANETARY PROFILE</h3><div class="stats" id="planet-stats"></div><p class="subtle" id="planet-note"></p></div>
 <div class="panel"><h3>RESOURCE INVENTORY</h3><div class="resources" id="resources"></div></div>
 <div class="panel"><h3>SITE ASSESSMENT</h3><div id="site-details" class="subtle">Select a surface tile to inspect its terrain and deposits.</div></div>
@@ -24,10 +24,13 @@ const defs={
  mine:{name:"Mining Rig",icon:"▥",cost:{metal:30,energy:12},terrain:["rock","crater","ridge"],turns:2},
  farm:{name:"Hydroponics",icon:"❖",cost:{metal:28,energy:10,water:8},terrain:["plain","crater"],turns:2},
  extractor:{name:"Water Extractor",icon:"⌇",cost:{metal:32,minerals:12,energy:8},terrain:["ice","crater","plain"],turns:2},
- lab:{name:"Research Lab",icon:"⌬",cost:{metal:55,minerals:25,energy:20},terrain:["plain","rock","crater","ridge"],turns:3}
+ lab:{name:"Research Lab",icon:"⌬",cost:{metal:55,minerals:25,energy:20},terrain:["plain","rock","crater","ridge"],turns:3},
+ smelter:{name:"Metal Smelter",icon:"♨",cost:{metal:48,minerals:30,energy:18},terrain:["rock","crater","ridge"],turns:3},
+ atmo:{name:"Atmospheric Processor",icon:"◎",cost:{metal:70,minerals:40,energy:25},terrain:["plain","rock","crater"],turns:4},
+ shield:{name:"Radiation Shield Generator",icon:"⛨",cost:{metal:65,minerals:30,energy:20},terrain:["plain","rock","crater","ridge"],turns:3}
 };
 const labels={metal:"METAL",minerals:"MINERALS",energy:"ENERGY",water:"WATER",food:"FOOD"};
-const jobs={power:{label:"POWER OPERATIONS",per:4,types:["solar"],output:"energy"},mining:{label:"MINING",per:8,types:["mine"],output:"minerals"},water:{label:"WATER EXTRACTION",per:5,types:["extractor"],output:"water"},food:{label:"FOOD PRODUCTION",per:6,types:["farm"],output:"food"},research:{label:"RESEARCH",per:10,types:["lab"],output:"research"}};
+const jobs={power:{label:"POWER OPERATIONS",per:4,types:["solar"],output:"energy"},mining:{label:"MINING",per:8,types:["mine"],output:"minerals"},water:{label:"WATER EXTRACTION",per:5,types:["extractor"],output:"water"},food:{label:"FOOD PRODUCTION",per:6,types:["farm"],output:"food"},research:{label:"RESEARCH",per:10,types:["lab"],output:"research"},smelting:{label:"METAL SMELTING",per:6,types:["smelter"],output:"metal"},atmosphere:{label:"ATMOSPHERIC PROCESSING",per:8,types:["atmo"],output:"atmosphere"}};
 const techs={
  photovoltaic:{name:"Advanced Photovoltaics",cost:45,desc:"+20% solar array output."},
  extraction:{name:"Deep-Core Extraction",cost:55,desc:"+25% mineral and water extraction."},
@@ -44,19 +47,21 @@ function makePlanet(seed){
 function makeTiles(seed){const r=rng(seed),weights=["plain","plain","plain","rock","rock","crater","ridge","ice"];return Array.from({length:60},(_,id)=>{let terrain=weights[Math.floor(r()*weights.length)],minerals=Math.round(r()*100),ice=Math.round(r()*100);if(terrain==="rock"||terrain==="ridge")minerals=Math.min(100,minerals+25);if(terrain==="ice")ice=Math.min(100,ice+45);return{id,terrain,minerals,ice,building:null,projectId:null}})}
 function fresh(seed=407071){
  const planet=makePlanet(seed),tiles=makeTiles(seed);tiles[22].terrain="plain";tiles[22].building="habitat";tiles[23].terrain="plain";tiles[23].building="solar";tiles[22].minerals=20;tiles[23].minerals=30;
- return{schemaVersion:3,game:{name:planet.name,turn:1,seed,nextProjectId:1},planet,colony:{population:120,morale:72,assignments:{power:4,mining:0,water:0,food:0,research:0}},resources:{metal:180,minerals:90,energy:340,water:180,food:150},tiles,projects:[],research:{points:0,current:null,completed:[]},log:[{turn:1,msg:"Colony lander secured. Initial systems check complete."},{turn:1,msg:"Planetary survey data received. Establish reliable food, water, and power."}]};
+ planet.atmosphereProgress=planet.atmosphere==="Breathable"?100:0;
+ return{schemaVersion:4,game:{name:planet.name,turn:1,seed,nextProjectId:1},planet,colony:{population:120,morale:72,health:100,assignments:{power:4,mining:0,water:0,food:0,research:0,smelting:0,atmosphere:0}},resources:{metal:180,minerals:90,energy:340,water:180,food:150},tiles,projects:[],research:{points:0,current:null,completed:[]},log:[{turn:1,msg:"Colony lander secured. Initial systems check complete."},{turn:1,msg:"Planetary survey data received. Establish reliable food, water, and power."}]};
 }
 function migrate(s){
  if(!s||!Array.isArray(s.tiles)||s.tiles.length!==60)throw Error("Unsupported save format");
- if(s.schemaVersion===3)return s;
- const seed=s.game?.seed||407071;
- if(s.schemaVersion===1){s.planet=makePlanet(seed);s.tiles=s.tiles.map(t=>({...t,minerals:t.terrain==="rock"?65:25,ice:t.terrain==="ice"?85:10}))}
- else if(s.schemaVersion!==2)throw Error("Unsupported save format");
- s.schemaVersion=3;s.game.nextProjectId=1;s.projects=[];
- s.tiles=s.tiles.map(t=>({...t,projectId:null}));
- s.colony.assignments={power:Math.min(4,(s.tiles.filter(t=>t.building==="solar").length)*4),mining:0,water:0,food:0,research:0};
- s.research={points:0,current:null,completed:[]};
- return s;
+ const version=s.schemaVersion,seed=s.game?.seed||407071;
+ if(version===1){s.planet=makePlanet(seed);s.tiles=s.tiles.map(t=>({...t,minerals:t.terrain==="rock"?65:25,ice:t.terrain==="ice"?85:10}))}
+ if(version===1||version===2){s.game.nextProjectId=1;s.projects=[];s.tiles=s.tiles.map(t=>({...t,projectId:null}));s.colony.assignments={power:Math.min(4,s.tiles.filter(t=>t.building==="solar").length*4),mining:0,water:0,food:0,research:0};s.research={points:0,current:null,completed:[]}}
+ else if(version!==3&&version!==4)throw Error("Unsupported save format");
+ s.planet.atmosphereProgress=s.planet.atmosphereProgress??(s.planet.atmosphere==="Breathable"?100:0);
+ s.colony.health=s.colony.health??100;
+ s.colony.assignments={power:0,mining:0,water:0,food:0,research:0,smelting:0,atmosphere:0,...s.colony.assignments};
+ s.projects=s.projects||[];s.game.nextProjectId=s.game.nextProjectId||1;
+ s.tiles=s.tiles.map(t=>({...t,projectId:t.projectId??null}));
+ s.schemaVersion=4;return s;
 }
 function note(msg){state.log.unshift({turn:state.game.turn,msg});state.log=state.log.slice(0,24)}
 function tileYield(t){return Math.max(0,Math.round((t.minerals-25)*.22))}
@@ -75,6 +80,7 @@ function render(){
  const p=state.planet;
  document.querySelector("#turn").textContent=String(state.game.turn).padStart(3,"0");document.querySelector("#planet-name").textContent=p.name;document.querySelector("#planet-code").textContent=p.code;
  document.querySelector("#population").textContent=state.colony.population.toLocaleString();document.querySelector("#morale").textContent=state.colony.morale;document.querySelector("#morale-bar").style.width=state.colony.morale+"%";
+ document.querySelector("#health").textContent=state.colony.health;document.querySelector("#health-bar").style.width=state.colony.health+"%";
  const map=document.querySelector("#map");map.innerHTML="";
  state.tiles.forEach(t=>{const b=document.createElement("button");b.className="tile "+t.terrain+(t.id===selected?" selected":"");const project=state.projects.find(x=>x.id===t.projectId);b.textContent=t.building?defs[t.building].icon:project?"⌛":"";b.title="Grid "+(t.id+1)+" · "+t.terrain+" · minerals "+t.minerals+"% · ice "+t.ice+"%"+(t.building?" · "+defs[t.building].name:project?" · Building "+defs[project.building].name:"");if(!t.building&&!project&&(t.minerals>=65||t.ice>=65)){const dot=document.createElement("span");dot.className="deposit";dot.textContent="◇";b.append(dot)}b.onclick=()=>{selected=t.id;render()};map.append(b)});
  document.querySelector("#selection").textContent=selected===null?"No site selected":"GRID "+(selected+1)+" · "+state.tiles[selected].terrain.toUpperCase();
@@ -84,6 +90,7 @@ function render(){
  document.querySelector("#planet-stats").innerHTML=[["MEAN TEMP",p.temperature+" °C"],["GRAVITY",p.gravity+" g"],["ATMOSPHERE",p.atmosphere],["PRESSURE",p.pressure+" atm"],["SURFACE WATER",p.water+"%"],["RADIATION",p.radiation+"%"],["SOLAR FLUX",p.solar+"%"]].map(([a,b])=>'<div class="stat"><small>'+a+'</small><strong>'+b+'</strong></div>').join("");
  let risks=[];if(p.atmosphere!=="Breathable")risks.push("Atmosphere is not safe for unprotected human activity.");if(p.temperature<-20||p.temperature>32)risks.push("Thermal conditions increase life-support demand.");if(p.radiation>65)risks.push("Elevated radiation threatens long-term surface operations.");
  document.querySelector("#planet-note").textContent=risks.join(" ")||"Environmental conditions are comparatively stable for early settlement.";
+ document.querySelector("#planet-note").textContent+=" Atmospheric conversion: "+Math.floor(p.atmosphereProgress||0)+"%. Effective radiation: "+Math.max(5,p.radiation-state.tiles.filter(t=>t.building==="shield").length*18)+"%.";
  document.querySelector("#resources").innerHTML=Object.entries(labels).map(([k,v])=>'<div class="resource"><small>'+v+'</small><strong>'+Math.floor(state.resources[k])+'</strong></div>').join("");
  document.querySelector("#site-details").innerHTML=selected===null?"Select a surface tile to inspect its terrain and deposits.":siteHTML(state.tiles[selected]);
  const counts={};state.tiles.forEach(t=>{if(t.building)counts[t.building]=(counts[t.building]||0)+1});
@@ -112,7 +119,7 @@ function siteHTML(t){
  return'<div class="site-line"><span>TERRAIN</span><b>'+t.terrain.toUpperCase()+'</b></div><div class="site-line"><span>MINERAL GRADE</span><b>'+t.minerals+'%</b></div><div class="site-line"><span>ICE CONCENTRATION</span><b>'+t.ice+'%</b></div><div class="site-line"><span>MINING OUTPUT</span><b>'+tileYield(t)+' minerals/turn</b></div><div class="site-line"><span>WATER OUTPUT</span><b>'+waterYield(t)+' water/turn</b></div><p class="'+(issue?"warning":"")+'">'+(t.building?"Occupied by "+defs[t.building].name+".":pr?"Reserved for "+defs[pr.building].name+".":issue||"Site is suitable for "+defs[building].name+".")+'</p>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function autosave(){try{localStorage.setItem("outpost-reborn-v3",JSON.stringify(state))}catch{}}
+function autosave(){try{localStorage.setItem("outpost-reborn-v4",JSON.stringify(state))}catch{}}
 function build(){
  if(selected===null)return;const t=state.tiles[selected],d=defs[building],issue=canBuild(t,building);
  if(issue){note(issue);render();return}
@@ -142,17 +149,28 @@ function endTurn(){
   else if(t.building==="farm"){const tf=Math.max(.25,1-Math.abs(state.planet.temperature-18)/65),wf=state.resources.water>0?1:.35;delta.food+=Math.round(28*tf*wf*foodStaff*(techBonus("agronomy")?1.25:1));delta.energy-=Math.ceil(7*foodStaff);delta.water-=Math.ceil(5*foodStaff)}
   else if(t.building==="habitat")delta.energy-=2;
   else if(t.building==="lab")delta.energy-=Math.ceil(4*researchStaff);
+  else if(t.building==="smelter"){const workers=a.smelting||0,ratio=staffRatio("smelting");const batches=Math.min(workers/6,state.resources.minerals/4,state.resources.energy/6);delta.metal+=Math.floor(batches*6);delta.minerals-=Math.ceil(batches*4);delta.energy-=Math.ceil(batches*6)}
+  else if(t.building==="atmo")delta.energy-=Math.ceil(5*staffRatio("atmosphere"));
+  else if(t.building==="shield")delta.energy-=5;
  });
  delta.food-=Math.ceil(state.colony.population*.08);delta.water-=Math.ceil(state.colony.population*.06);
  const envEnergy=Math.round((state.planet.radiation/100)*Math.ceil(state.colony.population*.025)+(Math.abs(state.planet.temperature-18)>20?Math.ceil(state.colony.population*.025):0));delta.energy-=envEnergy;
  Object.entries(delta).forEach(([k,v])=>state.resources[k]=Math.max(0,state.resources[k]+v));
  const researchGain=state.tiles.some(t=>t.building==="lab")?Math.max(0,Math.round((a.research||0)*.8*10)/10):0;
+ const atmoBuildings=state.tiles.filter(t=>t.building==="atmo").length,atmoWorkers=Math.min(a.atmosphere||0,atmoBuildings*8);let atmoGain=0;
+ if(atmoBuildings&&atmoWorkers>0&&state.resources.energy>0&&state.planet.atmosphereProgress<100){atmoGain=Math.min(100-state.planet.atmosphereProgress,atmoWorkers*1.5);state.planet.atmosphereProgress+=atmoGain;if(state.planet.atmosphereProgress>=100){state.planet.atmosphereProgress=100;state.planet.atmosphere="Breathable";state.planet.pressure=1.0;note("Atmospheric conversion complete. The colony can now breathe the local atmosphere.")}}
+ const shieldCount=state.tiles.filter(t=>t.building==="shield").length,effectiveRadiation=Math.max(5,state.planet.radiation-shieldCount*18);
+ const radiationDamage=effectiveRadiation>45?Math.max(1,Math.ceil((effectiveRadiation-45)/25)):0;
+ const atmosphereDamage=state.planet.atmosphere==="Breathable"?0:1;
+ state.colony.health=Math.max(0,Math.min(100,state.colony.health+(state.planet.atmosphere==="Breathable"?1:0)-radiationDamage-atmosphereDamage));
+ if(radiationDamage||atmosphereDamage)note("Environmental exposure reduced population health by "+(radiationDamage+atmosphereDamage)+" point(s). Effective radiation: "+effectiveRadiation+"%." );
+ if(state.colony.health===0&&state.game.turn%3===0&&state.colony.population>0){state.colony.population--;note("A colonist has died from prolonged environmental exposure.")}
  if(researchGain){state.research.points+=researchGain;if(state.research.current){const tech=techs[state.research.current];if(state.research.points>=tech.cost){state.research.points-=tech.cost;state.research.completed.push(state.research.current);note("Technology completed: "+tech.name+". "+tech.desc);state.research.current=null}}}
  let short=[];if(state.resources.food===0)short.push("food");if(state.resources.water===0)short.push("water");if(state.resources.energy===0)short.push("power");
  if(short.length){state.colony.morale=Math.max(0,state.colony.morale-8*short.length);note("Critical shortage: "+short.join(", ")+". Colony morale is falling.")}else state.colony.morale=Math.min(100,state.colony.morale+1);
  const housing=state.tiles.filter(t=>t.building==="habitat").length*120;
  if(state.colony.population<housing&&state.colony.morale>=70&&state.resources.food>30&&state.resources.water>30&&state.game.turn%5===0){state.colony.population+=2;note("Two new colonists have joined the settlement.")}
- note("Turn resolved. Net: "+Object.entries(delta).filter(([,v])=>v).map(([k,v])=>k+" "+(v>0?"+":"")+v).join(", ")+". Research generated "+researchGain.toFixed(1)+" RP. Environmental systems demand "+envEnergy+" energy.");
+ note("Turn resolved. Net: "+Object.entries(delta).filter(([,v])=>v).map(([k,v])=>k+" "+(v>0?"+":"")+v).join(", ")+". Research generated "+researchGain.toFixed(1)+" RP. Atmosphere processed "+atmoGain.toFixed(1)+"%. Effective radiation "+effectiveRadiation+"%. Environmental systems demand "+envEnergy+" energy.");
  render();autosave();
 }
 function saveFile(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="outpost-reborn-"+state.planet.code.toLowerCase()+"-sol-"+state.game.turn+".json";a.click();URL.revokeObjectURL(url)}
@@ -160,6 +178,6 @@ document.querySelector("#build").onclick=build;document.querySelector("#end").on
 document.querySelector("#survey").onclick=()=>{note("Planetary survey: "+state.planet.atmosphere+" atmosphere, "+state.planet.temperature+" °C mean temperature, "+state.planet.gravity+" g. Surface resource overlays updated.");selected=null;render();autosave()};
 document.querySelector("#load").onclick=()=>document.querySelector("#file").click();
 document.querySelector("#file").onchange=async e=>{try{state=migrate(JSON.parse(await e.target.files[0].text()));selected=null;render();autosave();note("Save imported successfully.")}catch(err){alert("Could not load save: "+err.message)}e.target.value=""};
-state=fresh();try{const saved=localStorage.getItem("outpost-reborn-v3")||localStorage.getItem("outpost-reborn-v2")||localStorage.getItem("outpost-reborn-v1");if(saved)state=migrate(JSON.parse(saved))}catch{}
+state=fresh();try{const saved=localStorage.getItem("outpost-reborn-v4")||localStorage.getItem("outpost-reborn-v3")||localStorage.getItem("outpost-reborn-v2")||localStorage.getItem("outpost-reborn-v1");if(saved)state=migrate(JSON.parse(saved))}catch{}
 render();
 </script></body></html>
