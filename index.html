@@ -53,7 +53,7 @@ function makeTiles(seed){const r=rng(seed),weights=["plain","plain","plain","roc
 function fresh(seed=407071){
  const planet=makePlanet(seed),tiles=makeTiles(seed);tiles[22].terrain="plain";tiles[22].building="habitat";tiles[23].terrain="plain";tiles[23].building="solar";tiles[22].minerals=20;tiles[23].minerals=30;
  planet.atmosphereProgress=planet.atmosphere==="Breathable"?100:0;
- return{schemaVersion:6,game:{name:planet.name,turn:1,seed,nextProjectId:1},planet,colony:{population:120,morale:72,health:100,assignments:{power:4,mining:0,water:0,food:0,research:0,smelting:0,atmosphere:0}},resources:{metal:180,minerals:90,energy:340,water:180,food:150,components:0,alloys:0},tiles,projects:[],research:{points:0,current:null,completed:[]},log:[{turn:1,msg:"Colony lander secured. Initial systems check complete."},{turn:1,msg:"Planetary survey data received. Establish reliable food, water, and power."}]};
+ return{schemaVersion:6,game:{name:planet.name,turn:1,seed,nextProjectId:1},planet,colony:{population:120,morale:72,health:100,assignments:{power:4,mining:0,water:0,food:0,research:0,smelting:0,fabrication:0,alloy:0,atmosphere:0}},resources:{metal:180,minerals:90,energy:340,water:180,food:150,components:0,alloys:0},tiles,projects:[],research:{points:0,current:null,completed:[]},log:[{turn:1,msg:"Colony lander secured. Initial systems check complete."},{turn:1,msg:"Planetary survey data received. Establish reliable food, water, and power."}]};
 }
 function migrate(s){
  if(!s||!Array.isArray(s.tiles)||s.tiles.length!==60)throw Error("Unsupported save format");
