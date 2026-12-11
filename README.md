@@ -21,22 +21,27 @@ Then visit http://localhost:8000.
 - Solar output and hydroponics production affected by planetary conditions
 - Environmental life-support energy demand
 - Turn-based resource production, consumption, morale, and population growth
-- JSON save-file export/import, including migration of version 1 saves
+- Multi-turn construction projects with resources reserved when ordered
+- Manual workforce allocation across power, mining, water, food, and research
+- Research Lab and four technologies that improve production or construction
+- JSON save-file export/import, including migration of version 1 and version 2 saves
 - Browser local-storage autosave
 
 ## Controls
 
 1. Select a building type in the construction queue.
 2. Click a map tile to inspect its terrain and deposits.
-3. Press **Build Here** when the site assessment approves the location.
-4. Press **End Turn** to resolve production and consumption.
-5. Use **Save File** to export a portable JSON save, or **Load File** to import one.
+3. Press **Build Here** to reserve the materials and begin construction.
+4. Assign colonists to available jobs in **Workforce Allocation**. Job capacity depends on completed buildings.
+5. Build a **Research Lab**, assign researchers, and select a technology in **Research & Development**.
+6. Press **End Turn** to advance construction, production, and research.
+7. Use **Save File** to export a portable JSON save, or **Load File** to import one.
 
 ## Roadmap
 
 1. **Planetary simulation**: terrain, deposits, temperature, atmosphere, gravity, and water availability. (Initial implementation complete.)
-2. Add technology research and construction queues.
-3. Add population housing, health, morale, and employment.
+2. **Technology research, construction queues, and workforce allocation.** (Initial implementation complete.)
+3. Expand population housing, health, morale, and employment simulation.
 4. Add atmospheric processing, radiation shielding, and planetary hazards.
 5. Add deeper industrial chains, storage limits, and logistics.
 6. Add campaign mode and scenario generation.
