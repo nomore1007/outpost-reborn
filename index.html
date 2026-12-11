@@ -27,7 +27,7 @@ const defs={
  lab:{name:"Research Lab",icon:"⌬",cost:{metal:45,minerals:20,energy:20,components:8,alloys:4},terrain:["plain","rock","crater","ridge"],turns:3},
  smelter:{name:"Metal Smelter",icon:"♨",cost:{metal:48,minerals:30,energy:18},terrain:["rock","crater","ridge"],turns:3},
  atmo:{name:"Atmospheric Processor",icon:"◎",cost:{metal:50,minerals:25,energy:25,components:10,alloys:8},terrain:["plain","rock","crater"],turns:4},
- shield:{name:"Radiation Shield Generator",icon:"⛨",cost:{metal:45,minerals:20,energy:20,components:8,alloys:6},terrain:["plain","rock","crater","ridge"],turns:3},
+ shield:{name:"Radiation Shield Generator",icon:"⛨",cost:{metal:45,minerals:20,energy:20,components:6},terrain:["plain","rock","crater","ridge"],turns:3},
  warehouse:{name:"Storage Depot",icon:"▤",cost:{metal:45,minerals:20,energy:15},terrain:["plain","rock","crater","ridge","ice"],turns:2},
  factory:{name:"Machine Shop",icon:"⚙",cost:{metal:65,minerals:45,energy:25},terrain:["plain","rock","crater","ridge"],turns:3},
  foundry:{name:"Alloy Foundry",icon:"⬡",cost:{metal:75,minerals:50,energy:35,components:12},terrain:["rock","crater","ridge"],turns:4}
@@ -96,7 +96,7 @@ function render(){
  document.querySelector("#planet-stats").innerHTML=[["MEAN TEMP",p.temperature+" °C"],["GRAVITY",p.gravity+" g"],["ATMOSPHERE",p.atmosphere],["PRESSURE",p.pressure+" atm"],["SURFACE WATER",p.water+"%"],["RADIATION",p.radiation+"%"],["SOLAR FLUX",p.solar+"%"]].map(([a,b])=>'<div class="stat"><small>'+a+'</small><strong>'+b+'</strong></div>').join("");
  let risks=[];if(p.atmosphere!=="Breathable")risks.push("Atmosphere is not safe for unprotected human activity.");if(p.temperature<-20||p.temperature>32)risks.push("Thermal conditions increase life-support demand.");if(p.radiation>65)risks.push("Elevated radiation threatens long-term surface operations.");
  document.querySelector("#planet-note").textContent=risks.join(" ")||"Environmental conditions are comparatively stable for early settlement.";
- document.querySelector("#planet-note").textContent+=" Atmospheric conversion: "+Math.floor(p.atmosphereProgress||0)+"%. Effective radiation: "+Math.max(5,p.radiation-state.tiles.filter(t=>t.building==="shield").length*18)+"%.";
+ document.querySelector("#planet-note").textContent+=" Atmospheric conversion: "+Math.floor(p.atmosphereProgress||0)+"%. Effective radiation: "+Math.max(5,p.radiation-state.tiles.filter(t=>t.building==="shield").length*25)+"%.";
  const caps=storageCaps();document.querySelector("#resources").innerHTML=Object.entries(labels).map(([k,v])=>{const amount=Math.floor(state.resources[k]||0),cap=caps[k];return '<div class="resource"><small>'+v+'</small><strong>'+amount+'</strong><span class="capacity">/ '+cap+'</span></div>'}).join("");
  document.querySelector("#site-details").innerHTML=selected===null?"Select a surface tile to inspect its terrain and deposits.":siteHTML(state.tiles[selected]);
  const counts={};state.tiles.forEach(t=>{if(t.building)counts[t.building]=(counts[t.building]||0)+1});
@@ -183,7 +183,7 @@ function endTurn(){
  const researchGain=state.tiles.some(t=>t.building==="lab")?Math.max(0,Math.round((a.research||0)*.8*10)/10):0;
  const atmoBuildings=state.tiles.filter(t=>t.building==="atmo").length,atmoWorkers=Math.min(a.atmosphere||0,atmoBuildings*8);let atmoGain=0;
  if(atmoBuildings&&atmoWorkers>0&&state.resources.energy>0&&state.planet.atmosphereProgress<100){atmoGain=Math.min(100-state.planet.atmosphereProgress,atmoWorkers*1.5);state.planet.atmosphereProgress+=atmoGain;if(state.planet.atmosphereProgress>=100){state.planet.atmosphereProgress=100;state.planet.atmosphere="Breathable";state.planet.pressure=1.0;note("Atmospheric conversion complete. The colony can now breathe the local atmosphere.")}}
- const shieldCount=state.tiles.filter(t=>t.building==="shield").length,effectiveRadiation=Math.max(5,state.planet.radiation-shieldCount*18);
+ const shieldCount=state.tiles.filter(t=>t.building==="shield").length,effectiveRadiation=Math.max(5,state.planet.radiation-shieldCount*25);
  const radiationDamage=effectiveRadiation>45?Math.max(1,Math.ceil((effectiveRadiation-45)/25)):0;
  const atmosphereDamage=state.planet.atmosphere==="Breathable"?0:1;
  state.colony.health=Math.max(0,Math.min(100,state.colony.health+(state.planet.atmosphere==="Breathable"?1:0)-radiationDamage-atmosphereDamage));
