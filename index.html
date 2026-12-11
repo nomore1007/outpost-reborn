@@ -24,17 +24,18 @@ const defs={
  mine:{name:"Mining Rig",icon:"▥",cost:{metal:30,energy:12},terrain:["rock","crater","ridge"],turns:2},
  farm:{name:"Hydroponics",icon:"❖",cost:{metal:28,energy:10,water:8},terrain:["plain","crater"],turns:2},
  extractor:{name:"Water Extractor",icon:"⌇",cost:{metal:32,minerals:12,energy:8},terrain:["ice","crater","plain"],turns:2},
- lab:{name:"Research Lab",icon:"⌬",cost:{metal:55,minerals:25,energy:20,components:8},terrain:["plain","rock","crater","ridge"],turns:3},
+ lab:{name:"Research Lab",icon:"⌬",cost:{metal:45,minerals:20,energy:20,components:8,alloys:4},terrain:["plain","rock","crater","ridge"],turns:3},
  smelter:{name:"Metal Smelter",icon:"♨",cost:{metal:48,minerals:30,energy:18},terrain:["rock","crater","ridge"],turns:3},
- atmo:{name:"Atmospheric Processor",icon:"◎",cost:{metal:70,minerals:40,energy:25,components:10},terrain:["plain","rock","crater"],turns:4},
- shield:{name:"Radiation Shield Generator",icon:"⛨",cost:{metal:65,minerals:30,energy:20,components:8},terrain:["plain","rock","crater","ridge"],turns:3},
+ atmo:{name:"Atmospheric Processor",icon:"◎",cost:{metal:50,minerals:25,energy:25,components:10,alloys:8},terrain:["plain","rock","crater"],turns:4},
+ shield:{name:"Radiation Shield Generator",icon:"⛨",cost:{metal:45,minerals:20,energy:20,components:8,alloys:6},terrain:["plain","rock","crater","ridge"],turns:3},
  warehouse:{name:"Storage Depot",icon:"▤",cost:{metal:45,minerals:20,energy:15},terrain:["plain","rock","crater","ridge","ice"],turns:2},
- factory:{name:"Machine Shop",icon:"⚙",cost:{metal:65,minerals:45,energy:25},terrain:["plain","rock","crater","ridge"],turns:3}
+ factory:{name:"Machine Shop",icon:"⚙",cost:{metal:65,minerals:45,energy:25},terrain:["plain","rock","crater","ridge"],turns:3},
+ foundry:{name:"Alloy Foundry",icon:"⬡",cost:{metal:75,minerals:50,energy:35,components:12},terrain:["rock","crater","ridge"],turns:4}
 };
-const labels={metal:"METAL",minerals:"MINERALS",energy:"ENERGY",water:"WATER",food:"FOOD",components:"COMPONENTS"};
-const baseStorage={metal:300,minerals:250,energy:500,water:300,food:300,components:100};
+const labels={metal:"METAL",minerals:"MINERALS",energy:"ENERGY",water:"WATER",food:"FOOD",components:"COMPONENTS",alloys:"ALLOYS"};
+const baseStorage={metal:300,minerals:250,energy:500,water:300,food:300,components:100,alloys:100};
 function storageCaps(){const depots=state.tiles.filter(t=>t.building==="warehouse").length;return Object.fromEntries(Object.entries(baseStorage).map(([k,v])=>[k,v+depots*(k==="components"?100:250)]))}
-const jobs={power:{label:"POWER OPERATIONS",per:4,types:["solar"],output:"energy"},mining:{label:"MINING",per:8,types:["mine"],output:"minerals"},water:{label:"WATER EXTRACTION",per:5,types:["extractor"],output:"water"},food:{label:"FOOD PRODUCTION",per:6,types:["farm"],output:"food"},research:{label:"RESEARCH",per:10,types:["lab"],output:"research"},smelting:{label:"METAL SMELTING",per:6,types:["smelter"],output:"metal"},fabrication:{label:"COMPONENT FABRICATION",per:8,types:["factory"],output:"components"},atmosphere:{label:"ATMOSPHERIC PROCESSING",per:8,types:["atmo"],output:"atmosphere"}};
+const jobs={power:{label:"POWER OPERATIONS",per:4,types:["solar"],output:"energy"},mining:{label:"MINING",per:8,types:["mine"],output:"minerals"},water:{label:"WATER EXTRACTION",per:5,types:["extractor"],output:"water"},food:{label:"FOOD PRODUCTION",per:6,types:["farm"],output:"food"},research:{label:"RESEARCH",per:10,types:["lab"],output:"research"},smelting:{label:"METAL SMELTING",per:6,types:["smelter"],output:"metal"},fabrication:{label:"COMPONENT FABRICATION",per:8,types:["factory"],output:"components"},alloy:{label:"ALLOY PRODUCTION",per:8,types:["foundry"],output:"alloys"},atmosphere:{label:"ATMOSPHERIC PROCESSING",per:8,types:["atmo"],output:"atmosphere"}};
 const techs={
  photovoltaic:{name:"Advanced Photovoltaics",cost:45,desc:"+20% solar array output."},
  extraction:{name:"Deep-Core Extraction",cost:55,desc:"+25% mineral and water extraction."},
@@ -52,21 +53,21 @@ function makeTiles(seed){const r=rng(seed),weights=["plain","plain","plain","roc
 function fresh(seed=407071){
  const planet=makePlanet(seed),tiles=makeTiles(seed);tiles[22].terrain="plain";tiles[22].building="habitat";tiles[23].terrain="plain";tiles[23].building="solar";tiles[22].minerals=20;tiles[23].minerals=30;
  planet.atmosphereProgress=planet.atmosphere==="Breathable"?100:0;
- return{schemaVersion:5,game:{name:planet.name,turn:1,seed,nextProjectId:1},planet,colony:{population:120,morale:72,health:100,assignments:{power:4,mining:0,water:0,food:0,research:0,smelting:0,atmosphere:0}},resources:{metal:180,minerals:90,energy:340,water:180,food:150,components:0},tiles,projects:[],research:{points:0,current:null,completed:[]},log:[{turn:1,msg:"Colony lander secured. Initial systems check complete."},{turn:1,msg:"Planetary survey data received. Establish reliable food, water, and power."}]};
+ return{schemaVersion:6,game:{name:planet.name,turn:1,seed,nextProjectId:1},planet,colony:{population:120,morale:72,health:100,assignments:{power:4,mining:0,water:0,food:0,research:0,smelting:0,atmosphere:0}},resources:{metal:180,minerals:90,energy:340,water:180,food:150,components:0,alloys:0},tiles,projects:[],research:{points:0,current:null,completed:[]},log:[{turn:1,msg:"Colony lander secured. Initial systems check complete."},{turn:1,msg:"Planetary survey data received. Establish reliable food, water, and power."}]};
 }
 function migrate(s){
  if(!s||!Array.isArray(s.tiles)||s.tiles.length!==60)throw Error("Unsupported save format");
  const version=s.schemaVersion,seed=s.game?.seed||407071;
  if(version===1){s.planet=makePlanet(seed);s.tiles=s.tiles.map(t=>({...t,minerals:t.terrain==="rock"?65:25,ice:t.terrain==="ice"?85:10}))}
  if(version===1||version===2){s.game.nextProjectId=1;s.projects=[];s.tiles=s.tiles.map(t=>({...t,projectId:null}));s.colony.assignments={power:Math.min(4,s.tiles.filter(t=>t.building==="solar").length*4),mining:0,water:0,food:0,research:0};s.research={points:0,current:null,completed:[]}}
- else if(version!==3&&version!==4&&version!==5)throw Error("Unsupported save format");
+ else if(version!==3&&version!==4&&version!==5&&version!==6)throw Error("Unsupported save format");
  s.planet.atmosphereProgress=s.planet.atmosphereProgress??(s.planet.atmosphere==="Breathable"?100:0);
  s.colony.health=s.colony.health??100;
- s.colony.assignments={power:0,mining:0,water:0,food:0,research:0,smelting:0,fabrication:0,atmosphere:0,...s.colony.assignments};
- s.resources.components=s.resources.components??0;
+ s.colony.assignments={power:0,mining:0,water:0,food:0,research:0,smelting:0,fabrication:0,alloy:0,atmosphere:0,...s.colony.assignments};
+ s.resources.components=s.resources.components??0;s.resources.alloys=s.resources.alloys??0;
  s.projects=s.projects||[];s.game.nextProjectId=s.game.nextProjectId||1;
  s.tiles=s.tiles.map(t=>({...t,projectId:t.projectId??null}));
- s.schemaVersion=5;return s;
+ s.schemaVersion=6;return s;
 }
 function note(msg){state.log.unshift({turn:state.game.turn,msg});state.log=state.log.slice(0,24)}
 function tileYield(t){return Math.max(0,Math.round((t.minerals-25)*.22))}
@@ -128,7 +129,7 @@ function siteHTML(t){
  return'<div class="site-line"><span>TERRAIN</span><b>'+t.terrain.toUpperCase()+'</b></div><div class="site-line"><span>MINERAL GRADE</span><b>'+t.minerals+'%</b></div><div class="site-line"><span>ICE CONCENTRATION</span><b>'+t.ice+'%</b></div><div class="site-line"><span>MINING OUTPUT</span><b>'+tileYield(t)+' minerals/turn</b></div><div class="site-line"><span>WATER OUTPUT</span><b>'+waterYield(t)+' water/turn</b></div><div class="build-cost"><h4>SELECTED BUILD · '+d.name.toUpperCase()+'</h4>'+costRows+'<div class="site-line"><span>CONSTRUCTION TIME</span><b>'+duration+' turn(s)</b></div></div><p class="'+(issue||resourceShort.length?"warning":"")+'">'+siteMessage+(resourceShort.length?" Insufficient: "+resourceShort.map(([k,v])=>labels[k]+" short "+(v-Math.floor(state.resources[k]||0))).join(", ")+".":"")+'</p>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function autosave(){try{localStorage.setItem("outpost-reborn-v5",JSON.stringify(state))}catch{}}
+function autosave(){try{localStorage.setItem("outpost-reborn-v6",JSON.stringify(state))}catch{}}
 function build(){
  if(selected===null)return;const t=state.tiles[selected],d=defs[building],issue=canBuild(t,building);
  if(issue){note(issue);render();return}
@@ -160,20 +161,25 @@ function endTurn(){
   else if(t.building==="habitat")delta.energy-=2;
   else if(t.building==="lab")delta.energy-=Math.ceil(4*researchStaff);
   else if(t.building==="factory")delta.energy-=Math.ceil(3*Math.min(1,(state.colony.assignments.fabrication||0)/Math.max(1,maxJobs("fabrication"))));
+  else if(t.building==="foundry")delta.energy-=Math.ceil(4*Math.min(1,(state.colony.assignments.alloy||0)/Math.max(1,maxJobs("alloy"))));
   else if(t.building==="atmo")delta.energy-=Math.ceil(5*staffRatio("atmosphere"));
   else if(t.building==="shield")delta.energy-=5;
  });
  const smelterCount=state.tiles.filter(t=>t.building==="smelter").length,smelterWorkers=Math.min(a.smelting||0,smelterCount*6);
  const factoryCount=state.tiles.filter(t=>t.building==="factory").length,factoryWorkers=Math.min(a.fabrication||0,factoryCount*8);
+ const foundryCount=state.tiles.filter(t=>t.building==="foundry").length,foundryWorkers=Math.min(a.alloy||0,foundryCount*8);
  const componentBatches=Math.floor(Math.min(factoryWorkers/8,Math.max(0,state.resources.metal+delta.metal)/6,Math.max(0,state.resources.minerals+delta.minerals)/4,Math.max(0,state.resources.energy+delta.energy)/8));
  delta.components=(delta.components||0)+componentBatches*2;delta.metal-=componentBatches*6;delta.minerals-=componentBatches*4;delta.energy-=componentBatches*8;
  const smeltBatches=Math.floor(Math.min(smelterWorkers/6,state.resources.minerals/4,state.resources.energy/6));
  delta.metal+=smeltBatches*6;delta.minerals-=smeltBatches*4;delta.energy-=smeltBatches*6;
+ const alloyBatches=Math.floor(Math.min(foundryWorkers/8,Math.max(0,state.resources.metal+delta.metal)/8,Math.max(0,state.resources.minerals+delta.minerals)/5,Math.max(0,state.resources.energy+delta.energy)/10,Math.max(0,state.resources.components+(delta.components||0))/2));
+ delta.alloys=(delta.alloys||0)+alloyBatches*2;delta.metal-=alloyBatches*8;delta.minerals-=alloyBatches*5;delta.energy-=alloyBatches*10;delta.components=(delta.components||0)-alloyBatches*2;
  delta.food-=Math.ceil(state.colony.population*.08);delta.water-=Math.ceil(state.colony.population*.06);
  const envEnergy=Math.round((state.planet.radiation/100)*Math.ceil(state.colony.population*.025)+(Math.abs(state.planet.temperature-18)>20?Math.ceil(state.colony.population*.025):0));delta.energy-=envEnergy;
  const caps=storageCaps(),overflow=[];Object.entries(delta).forEach(([k,v])=>{const before=state.resources[k]||0,raw=Math.max(0,before+v),cap=caps[k]??baseStorage[k]??0;if(raw>cap)overflow.push(k.toUpperCase()+" "+(raw-cap));state.resources[k]=Math.min(cap,raw)});
  if(overflow.length)note("Storage capacity reached. Excess production lost: "+overflow.join(", ")+". Build Storage Depots to expand capacity.");
  if(componentBatches>0)note("Machine Shop fabricated "+(componentBatches*2)+" components.");
+ if(alloyBatches>0)note("Alloy Foundry produced "+(alloyBatches*2)+" units of advanced alloy.");
  const researchGain=state.tiles.some(t=>t.building==="lab")?Math.max(0,Math.round((a.research||0)*.8*10)/10):0;
  const atmoBuildings=state.tiles.filter(t=>t.building==="atmo").length,atmoWorkers=Math.min(a.atmosphere||0,atmoBuildings*8);let atmoGain=0;
  if(atmoBuildings&&atmoWorkers>0&&state.resources.energy>0&&state.planet.atmosphereProgress<100){atmoGain=Math.min(100-state.planet.atmosphereProgress,atmoWorkers*1.5);state.planet.atmosphereProgress+=atmoGain;if(state.planet.atmosphereProgress>=100){state.planet.atmosphereProgress=100;state.planet.atmosphere="Breathable";state.planet.pressure=1.0;note("Atmospheric conversion complete. The colony can now breathe the local atmosphere.")}}
@@ -196,6 +202,6 @@ document.querySelector("#build").onclick=build;document.querySelector("#end").on
 document.querySelector("#survey").onclick=()=>{note("Planetary survey: "+state.planet.atmosphere+" atmosphere, "+state.planet.temperature+" °C mean temperature, "+state.planet.gravity+" g. Surface resource overlays updated.");selected=null;render();autosave()};
 document.querySelector("#load").onclick=()=>document.querySelector("#file").click();
 document.querySelector("#file").onchange=async e=>{try{state=migrate(JSON.parse(await e.target.files[0].text()));selected=null;render();autosave();note("Save imported successfully.")}catch(err){alert("Could not load save: "+err.message)}e.target.value=""};
-state=fresh();try{const saved=localStorage.getItem("outpost-reborn-v5")||localStorage.getItem("outpost-reborn-v4")||localStorage.getItem("outpost-reborn-v3")||localStorage.getItem("outpost-reborn-v2")||localStorage.getItem("outpost-reborn-v1");if(saved)state=migrate(JSON.parse(saved))}catch{}
+state=fresh();try{const saved=localStorage.getItem("outpost-reborn-v6")||localStorage.getItem("outpost-reborn-v5")||localStorage.getItem("outpost-reborn-v4")||localStorage.getItem("outpost-reborn-v3")||localStorage.getItem("outpost-reborn-v2")||localStorage.getItem("outpost-reborn-v1");if(saved)state=migrate(JSON.parse(saved))}catch{}
 render();
 </script></body></html>
