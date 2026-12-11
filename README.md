@@ -22,9 +22,12 @@ Then visit http://localhost:8000.
 - Environmental life-support energy demand
 - Turn-based resource production, consumption, morale, and population growth
 - Multi-turn construction projects with resources reserved when ordered
-- Manual workforce allocation across power, mining, water, food, and research
+- Manual workforce allocation across power, mining, water, food, research, metal smelting, and atmospheric processing
+- Metal Smelters convert mined minerals and energy into construction metal
+- Atmospheric Processors gradually convert the local atmosphere to breathable conditions
+- Radiation Shield Generators reduce colony radiation exposure; population health responds to environmental hazards
 - Research Lab and four technologies that improve production or construction
-- JSON save-file export/import, including migration of version 1 and version 2 saves
+- JSON save-file export/import, including migration of version 1, 2, and 3 saves
 - Browser local-storage autosave
 
 ## Controls
@@ -41,8 +44,8 @@ Then visit http://localhost:8000.
 
 1. **Planetary simulation**: terrain, deposits, temperature, atmosphere, gravity, and water availability. (Initial implementation complete.)
 2. **Technology research, construction queues, and workforce allocation.** (Initial implementation complete.)
-3. Expand population housing, health, morale, and employment simulation.
-4. Add atmospheric processing, radiation shielding, and planetary hazards.
+3. **Metal smelting, atmospheric processing, radiation shielding, and initial population health simulation.** (Initial implementation complete.)
+4. Expand population housing, health, morale, and employment simulation.
 5. Add deeper industrial chains, storage limits, and logistics.
 6. Add campaign mode and scenario generation.
 
