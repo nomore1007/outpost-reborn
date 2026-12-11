@@ -34,11 +34,13 @@ Then visit http://localhost:8000.
 
 1. Select a building type in the construction queue.
 2. Click a map tile to inspect its terrain and deposits.
-3. Press **Build Here** to reserve the materials and begin construction.
+3. Press **Queue Build** to reserve materials and begin construction.
 4. Assign colonists to available jobs in **Workforce Allocation**. Job capacity depends on completed buildings.
-5. Build a **Research Lab**, assign researchers, and select a technology in **Research & Development**.
-6. Press **End Turn** to advance construction, production, and research.
-7. Use **Save File** to export a portable JSON save, or **Load File** to import one.
+5. Build a **Mining Rig** to extract minerals, then a **Metal Smelter** to turn minerals and energy into metal.
+6. Build an **Atmospheric Processor** and assign atmosphere workers to improve local air quality. Build **Radiation Shield Generators** to reduce radiation exposure.
+7. Build a **Research Lab**, assign researchers, and select a technology in **Research & Development**.
+8. Press **End Turn** to advance construction, production, environmental conversion, and research.
+9. Use **Save File** to export a portable JSON save, or **Load File** to import one.
 
 ## Roadmap
 
