@@ -40,8 +40,7 @@ Then visit http://localhost:8000.
 2. Click a map tile to inspect its terrain and deposits.
 3. Press **Queue Build** to reserve materials and begin construction.
 4. Assign colonists to available jobs in **Workforce Allocation**. Job capacity depends on completed buildings.
-5. Build a **Mining Rig** to extract minerals, then a **Metal Smelter** to turn minerals and energy into metal.
-6. Build a **Metal Smelter** to convert minerals into metal. Build a **Machine Shop** and assign component-fabrication workers to manufacture components.
+5. Build a **Mining Rig** to extract minerals, then a **Metal Smelter** to turn minerals and energy into metal. Build a **Machine Shop** and assign component-fabrication workers to manufacture components.
 7. Build an **Alloy Foundry** on rock, crater, or ridge terrain. Assign eight alloy-production workers; each batch consumes 8 metal, 5 minerals, 10 energy, and 2 components to produce 2 advanced alloys.
 8. Build **Storage Depots** to increase inventory capacity. The resource panel shows current stock against each storage limit; excess production is lost if storage is full.
 9. Build an **Atmospheric Processor** and assign atmosphere workers to improve local air quality. Build **Radiation Shield Generators** to reduce radiation exposure. These advanced structures require manufactured components.
