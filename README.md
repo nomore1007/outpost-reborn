@@ -22,15 +22,16 @@ Then visit http://localhost:8000.
 - Environmental life-support energy demand
 - Turn-based resource production, consumption, morale, and population growth
 - Multi-turn construction projects with resources reserved when ordered
-- Manual workforce allocation across power, mining, water, food, research, metal smelting, component fabrication, and atmospheric processing
+- Manual workforce allocation across power, mining, water, food, research, metal smelting, component fabrication, alloy production, and atmospheric processing
 - Metal Smelters convert mined minerals and energy into construction metal
 - Storage Depots expand inventory capacity; production above available capacity is discarded with a colony-log warning
 - Machine Shops convert metal, minerals, and energy into manufactured components
-- Research Labs, Atmospheric Processors, and Radiation Shield Generators require manufactured components
+- Alloy Foundries convert metal, minerals, energy, and components into advanced alloys
+- Research Labs, Atmospheric Processors, and Radiation Shield Generators require manufactured components and advanced alloys
 - Atmospheric Processors gradually convert the local atmosphere to breathable conditions
 - Radiation Shield Generators reduce colony radiation exposure; population health responds to environmental hazards
 - Research Lab and four technologies that improve production or construction
-- JSON save-file export/import, including migration of version 1 through 4 saves
+- JSON save-file export/import, including migration of version 1 through 5 saves
 - Browser local-storage autosave
 
 ## Controls
@@ -41,11 +42,12 @@ Then visit http://localhost:8000.
 4. Assign colonists to available jobs in **Workforce Allocation**. Job capacity depends on completed buildings.
 5. Build a **Mining Rig** to extract minerals, then a **Metal Smelter** to turn minerals and energy into metal.
 6. Build a **Metal Smelter** to convert minerals into metal. Build a **Machine Shop** and assign component-fabrication workers to manufacture components.
-7. Build **Storage Depots** to increase inventory capacity. The resource panel shows current stock against each storage limit; excess production is lost if storage is full.
-8. Build an **Atmospheric Processor** and assign atmosphere workers to improve local air quality. Build **Radiation Shield Generators** to reduce radiation exposure. These advanced structures require manufactured components.
-9. Build a **Research Lab**, assign researchers, and select a technology in **Research & Development**. Research Labs also require manufactured components.
-10. Press **End Turn** to advance construction, production, environmental conversion, and research.
-11. Use **Save File** to export a portable JSON save, or **Load File** to import one.
+7. Build an **Alloy Foundry** on rock, crater, or ridge terrain. Assign eight alloy-production workers; each batch consumes 8 metal, 5 minerals, 10 energy, and 2 components to produce 2 advanced alloys.
+8. Build **Storage Depots** to increase inventory capacity. The resource panel shows current stock against each storage limit; excess production is lost if storage is full.
+9. Build an **Atmospheric Processor** and assign atmosphere workers to improve local air quality. Build **Radiation Shield Generators** to reduce radiation exposure. These advanced structures require manufactured components.
+10. Build a **Research Lab**, assign researchers, and select a technology in **Research & Development**. Research Labs also require manufactured components.
+11. Press **End Turn** to advance construction, production, environmental conversion, and research.
+12. Use **Save File** to export a portable JSON save, or **Load File** to import one.
 
 ## Roadmap
 
@@ -53,7 +55,7 @@ Then visit http://localhost:8000.
 2. **Technology research, construction queues, and workforce allocation.** (Initial implementation complete.)
 3. **Metal smelting, atmospheric processing, radiation shielding, and initial population health simulation.** (Initial implementation complete.)
 4. Expand population housing, health, morale, and employment simulation.
-5. Expand industrial chains, storage, and logistics. (Initial storage and component manufacturing implementation complete.)
+5. Expand industrial chains, storage, and logistics. (Initial storage, component manufacturing, and alloy production implementation complete.)
 6. Add campaign mode and scenario generation.
 
 ## Project direction
