@@ -23,13 +23,17 @@ Then visit http://localhost:8000.
 ## Current prototype
 
 - Seeded planetary environment: mean temperature, gravity, atmosphere, pressure, surface water, radiation, and solar flux
-- Illustrated planetary surface map with distinct terrain treatments, structure silhouettes, facility-level markers, resource overlays, and selected-site highlighting
+- Illustrated planetary surface map with distinct terrain treatments, structure silhouettes, facility-level markers, functional resource/structure overlays, and selected-site highlighting
 - Procedurally generated 10 × 6 terrain map with local mineral and ice deposits
 - Site inspection with suitability checks before construction
 - Terrain- and deposit-dependent mining and water extraction
 - Solar output and hydroponics production affected by planetary conditions
 - Environmental life-support energy demand
-- Turn-based resource production, consumption, morale, and population growth
+- Turn-based resource production, consumption, morale, population growth, and environmental health
+- Colony Charter with six measurable founding directives and a clear campaign victory condition
+- Periodic planetary events: dust storms, solar flares, newly discovered mineral seams and brine pockets, geothermal pulses, and greenhouse blooms
+- Temporary event effects, deterministic event resolution from the world seed, and a recent-events history
+- Sequential industrial accounting: smelting, component fabrication, and alloy production draw from one shared working inventory, preventing production chains from spending the same inputs twice
 - Multi-turn construction projects with resources reserved when ordered
 - In-place facility upgrades from level 1 to level 3, adding workforce capacity and scaling applicable production, housing, storage, and radiation protection without occupying another tile
 - Manual workforce allocation across power, mining, water, food, research, metal smelting, component fabrication, alloy production, and atmospheric processing
@@ -41,14 +45,14 @@ Then visit http://localhost:8000.
 - Atmospheric Processors gradually convert the local atmosphere to breathable conditions
 - Radiation Shield Generators reduce colony radiation exposure by 25 percentage points each; one generator protects the default New Eden colony from radiation damage
 - Research Labs and four technologies that improve production or construction
-- JSON save-file export/import, including migration of version 1 through 7 saves
-- Browser local-storage autosave, with automatic migration of earlier saves to schema version 7
+- JSON save-file export/import, including migration of version 1 through 8 saves
+- Browser local-storage autosave, with automatic migration of earlier saves to schema version 8
 
 ## Controls
 
 1. Select a building type in the construction queue.
 2. Click a map tile to inspect its terrain and deposits.
-3. Press **Queue Build** to reserve materials and begin construction. Select **All**, **Resources**, or **Structures** above the map to change the visual overlay.
+3. Press **Queue Build** to reserve materials and begin construction. Select **All**, **Resources**, or **Structures** above the map to emphasize the corresponding tiles.
 4. Select an existing facility to inspect its level and upgrade cost. Press **Upgrade Site** to reserve materials and improve it in place. Facilities can reach level 3; each upgrade takes two turns. Higher levels increase staffing capacity and applicable output, housing, storage, or shielding.
 5. Assign colonists to available jobs in **Workforce Allocation**. Job capacity depends on completed buildings.
 6. Build a **Mining Rig** to extract minerals, then a **Metal Smelter** to turn minerals and energy into metal. Build a **Machine Shop** and assign component-fabrication workers to manufacture components.
@@ -57,7 +61,8 @@ Then visit http://localhost:8000.
 9. **Prioritize radiation protection:** build a **Machine Shop**, assign eight component-fabrication workers, and produce three batches (six components). Then build a **Radiation Shield Generator**. It costs 45 metal, 20 minerals, 20 energy, and 6 components, takes three turns, and reduces radiation by 25 percentage points. On default New Eden, one generator lowers radiation from 67% to 42%, below the 45% damage threshold. A second may be needed on more radioactive worlds. The shield no longer requires alloys.
 10. Build an **Alloy Foundry** when ready to produce advanced alloys for the Atmospheric Processor and Research Lab. Build an **Atmospheric Processor** and assign atmosphere workers to improve local air quality. These advanced structures still require components and alloys.
 11. Build a **Research Lab**, assign researchers, and select a technology in **Research & Development**. Research Labs require manufactured components and alloys.
-12. Press **End Turn** to advance construction, production, environmental conversion, and research. Use **Save File** to export a portable JSON save, or **Load File** to import one.
+12. Track the six directives in **Colony Charter**. Fulfill all six to complete the founding charter. Planetary events are recorded in **Planetary Events** and the colony log; some events temporarily alter operating conditions.
+13. Press **End Turn** to advance construction, production, environmental conversion, research, and planetary events. Use **Save File** to export a portable JSON save, or **Load File** to import one.
 
 ## Roadmap
 
@@ -66,7 +71,7 @@ Then visit http://localhost:8000.
 3. **Metal smelting, atmospheric processing, radiation shielding, and initial population health simulation.** (Initial implementation complete.)
 4. Expand population housing, health, morale, and employment simulation.
 5. Expand industrial chains, storage, and logistics. (Initial storage, component manufacturing, and alloy production implementation complete.)
-6. Add campaign mode and scenario generation.
+6. Add campaign mode and scenario generation. (Initial Colony Charter and victory condition implementation complete.)
 
 ## Project direction
 
