@@ -2,6 +2,14 @@
 
 A browser-based, turn-based colony strategy prototype inspired by classic space-colony simulations. This is an original project and is not affiliated with or endorsed by Sierra On-Line.
 
+## Play Online
+
+**[Launch Outpost Reborn in your browser](https://nomore1007.github.io/outpost-reborn/)**
+
+The game is hosted with GitHub Pages and runs directly in a modern mobile or desktop browser. No installation is required. On a phone, open the link above and rotate to landscape for the best map and management-panel layout. Your colony autosaves in that browser's local storage; use **Save File** to export a portable backup.
+
+If the link displays a GitHub 404 or Pages setup screen, enable Pages under **Repository Settings → Pages** and select **Deploy from a branch**, branch **main**, folder **/(root)**. GitHub may take a few minutes to publish the first deployment.
+
 ## Play
 
 Open [index.html](./index.html) in a modern browser. No build tools or dependencies are required. For local development, run:
