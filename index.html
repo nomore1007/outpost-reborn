@@ -153,7 +153,7 @@ function recordEvent(type,message){state.events=state.events||[];state.events.pu
 function resolvePlanetaryEvent(){
  const r=rng((state.game.seed>>>0)^Math.imul(state.game.turn,0x9e3779b1)),roll=r();
  if(roll<.18){state.planet.stormTurns=2;recordEvent("dust storm","A regional dust storm is reducing solar collection for the next two turns.");}
- else if(roll<.34){state.planet.flareTurns=2;state.planet.radiation=Math.min(100,state.planet.radiation+8);recordEvent("solar flare","A solar flare has increased surface radiation by 8 points. Shielding is essential.");}
+ else if(roll<.34){state.planet.flareTurns=2;state.planet.flareBaseRadiation=state.planet.radiation;state.planet.radiation=Math.min(100,state.planet.radiation+8);recordEvent("solar flare","A solar flare has increased surface radiation by 8 points. Shielding is essential.");}
  else if(roll<.51){const candidates=state.tiles.filter(t=>!t.building&&t.projectId===null);if(candidates.length){const t=candidates[Math.floor(r()*candidates.length)];t.minerals=Math.min(100,t.minerals+25);recordEvent("mineral strike","Seismic survey detected a rich mineral seam at grid "+(t.id+1)+". Mineral grade increased.");}}
  else if(roll<.67){const candidates=state.tiles.filter(t=>!t.building&&t.projectId===null);if(candidates.length){const t=candidates[Math.floor(r()*candidates.length)];t.ice=Math.min(100,t.ice+30);recordEvent("brine pocket","A subsurface brine pocket was detected at grid "+(t.id+1)+". Ice concentration increased.");}}
  else if(roll<.78){const gain=Math.min(20,Math.max(0,300-state.resources.energy));state.resources.energy+=gain;recordEvent("geothermal pulse","A geothermal pulse stabilized the grid, adding "+gain+" energy to reserves.");}
