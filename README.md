@@ -45,11 +45,11 @@ Then visit http://localhost:8000.
 5. Assign colonists to available jobs in **Workforce Allocation**. Job capacity depends on completed buildings.
 6. Build a **Mining Rig** to extract minerals, then a **Metal Smelter** to turn minerals and energy into metal. Build a **Machine Shop** and assign component-fabrication workers to manufacture components.
 7. Build an **Alloy Foundry** on rock, crater, or ridge terrain. Assign eight alloy-production workers; each batch consumes 8 metal, 5 minerals, 10 energy, and 2 components to produce 2 advanced alloys.
-9. Build **Storage Depots** to increase inventory capacity. The resource panel shows current stock against each storage limit; excess production is lost if storage is full.
-10. **Prioritize radiation protection:** build a **Machine Shop**, assign eight component-fabrication workers, and produce three batches (six components). Then build a **Radiation Shield Generator**. It costs 45 metal, 20 minerals, 20 energy, and 6 components, takes three turns, and reduces radiation by 25 percentage points. On default New Eden, one generator lowers radiation from 67% to 42%, below the 45% damage threshold. A second may be needed on more radioactive worlds. The shield no longer requires alloys.
-11. Build an **Alloy Foundry** when ready to produce advanced alloys for the Atmospheric Processor and Research Lab. Build an **Atmospheric Processor** and assign atmosphere workers to improve local air quality. These advanced structures still require components and alloys.
-12. Build a **Research Lab**, assign researchers, and select a technology in **Research & Development**. Research Labs require manufactured components and alloys.
-13. Press **End Turn** to advance construction, production, environmental conversion, and research. Use **Save File** to export a portable JSON save, or **Load File** to import one.
+8. Build **Storage Depots** to increase inventory capacity. The resource panel shows current stock against each storage limit; excess production is lost if storage is full.
+9. **Prioritize radiation protection:** build a **Machine Shop**, assign eight component-fabrication workers, and produce three batches (six components). Then build a **Radiation Shield Generator**. It costs 45 metal, 20 minerals, 20 energy, and 6 components, takes three turns, and reduces radiation by 25 percentage points. On default New Eden, one generator lowers radiation from 67% to 42%, below the 45% damage threshold. A second may be needed on more radioactive worlds. The shield no longer requires alloys.
+10. Build an **Alloy Foundry** when ready to produce advanced alloys for the Atmospheric Processor and Research Lab. Build an **Atmospheric Processor** and assign atmosphere workers to improve local air quality. These advanced structures still require components and alloys.
+11. Build a **Research Lab**, assign researchers, and select a technology in **Research & Development**. Research Labs require manufactured components and alloys.
+12. Press **End Turn** to advance construction, production, environmental conversion, and research. Use **Save File** to export a portable JSON save, or **Load File** to import one.
 
 ## Roadmap
 
