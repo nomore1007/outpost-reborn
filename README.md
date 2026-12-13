@@ -22,6 +22,7 @@ Then visit http://localhost:8000.
 
 ## Current prototype
 
+- Four selectable planetary expeditions: New Eden, Redoubt, Pelagia, and Cinder, each with a fixed world seed, environmental profile, starting inventory, mission briefing, and scenario-specific charter directive
 - Seeded planetary environment: mean temperature, gravity, atmosphere, pressure, surface water, radiation, and solar flux
 - Illustrated planetary surface map with distinct terrain treatments, structure silhouettes, facility-level markers, functional resource/structure overlays, and selected-site highlighting
 - Procedurally generated 10 × 6 terrain map with local mineral and ice deposits
@@ -30,7 +31,8 @@ Then visit http://localhost:8000.
 - Solar output and hydroponics production affected by planetary conditions
 - Environmental life-support energy demand
 - Turn-based resource production, consumption, morale, population growth, and environmental health
-- Colony Charter with six measurable founding directives and a clear campaign victory condition
+- Colony Charter with six founding directives plus a scenario-specific mission objective and a clear expedition victory condition
+- Explicit new-expedition confirmation so changing worlds cannot silently overwrite an active browser autosave; export a JSON backup to preserve a colony
 - Periodic planetary events: dust storms, solar flares, newly discovered mineral seams and brine pockets, geothermal pulses, and greenhouse blooms
 - Temporary event effects, deterministic event resolution from the world seed, and a recent-events history
 - Sequential industrial accounting: smelting, component fabrication, and alloy production draw from one shared working inventory, preventing production chains from spending the same inputs twice
@@ -45,8 +47,8 @@ Then visit http://localhost:8000.
 - Atmospheric Processors gradually convert the local atmosphere to breathable conditions
 - Radiation Shield Generators reduce colony radiation exposure by 25 percentage points each; one generator protects the default New Eden colony from radiation damage
 - Research Labs and four technologies that improve production or construction
-- JSON save-file export/import, including migration of version 1 through 8 saves
-- Browser local-storage autosave, with automatic migration of earlier saves to schema version 8
+- JSON save-file export/import, including migration of version 1 through 9 saves
+- Browser local-storage autosave, with automatic migration of earlier saves to schema version 9
 
 ## Controls
 
@@ -71,7 +73,7 @@ Then visit http://localhost:8000.
 3. **Metal smelting, atmospheric processing, radiation shielding, and initial population health simulation.** (Initial implementation complete.)
 4. Expand population housing, health, morale, and employment simulation.
 5. Expand industrial chains, storage, and logistics. (Initial storage, component manufacturing, and alloy production implementation complete.)
-6. Add campaign mode and scenario generation. (Initial Colony Charter and victory condition implementation complete.)
+6. Add campaign mode and scenario generation. (Four playable expedition scenarios, scenario-specific directives, and the Colony Charter victory condition are implemented.)
 
 ## Project direction
 
