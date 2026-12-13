@@ -24,8 +24,8 @@ Then visit http://localhost:8000.
 
 - Four selectable planetary expeditions: New Eden, Redoubt, Pelagia, and Cinder, each with a fixed world seed, environmental profile, starting inventory, mission briefing, and scenario-specific charter directive
 - Seeded planetary environment: mean temperature, gravity, atmosphere, pressure, surface water, radiation, and solar flux
-- Illustrated planetary surface map with distinct terrain treatments, structure silhouettes, facility-level markers, functional resource/structure overlays, and selected-site highlighting
-- Procedurally generated 10 × 6 terrain map with local mineral and ice deposits
+- Expanded 16 × 10 isometric planetary surface with layered terrain shading, raised facility silhouettes, elevation variation, regional terrain patterns, and resource/structure overlays
+- Seeded 160-sector map with plains, rock fields, craters, ridges, ice, basins, mesas, and dustlands, plus local mineral and ice deposits
 - Site inspection with suitability checks before construction
 - Terrain- and deposit-dependent mining and water extraction
 - Solar output and hydroponics production affected by planetary conditions
@@ -47,8 +47,8 @@ Then visit http://localhost:8000.
 - Atmospheric Processors gradually convert the local atmosphere to breathable conditions
 - Radiation Shield Generators reduce colony radiation exposure by 25 percentage points each; one generator protects the default New Eden colony from radiation damage
 - Research Labs and four technologies that improve production or construction
-- JSON save-file export/import, including migration of version 1 through 9 saves
-- Browser local-storage autosave, with automatic migration of earlier saves to schema version 9
+- JSON save-file export/import, including migration of version 1 through 10 saves
+- Browser local-storage autosave, with automatic migration of earlier saves to schema version 10
 
 ## Controls
 
@@ -74,6 +74,7 @@ Then visit http://localhost:8000.
 4. Expand population housing, health, morale, and employment simulation.
 5. Expand industrial chains, storage, and logistics. (Initial storage, component manufacturing, and alloy production implementation complete.)
 6. Add campaign mode and scenario generation. (Four playable expedition scenarios, scenario-specific directives, and the Colony Charter victory condition are implemented.)
+7. Expand the planetary surface and visual presentation. (160-sector isometric map, additional terrain families, elevation variation, and facility silhouettes implemented.)
 
 ## Project direction
 
