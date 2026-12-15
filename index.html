@@ -28,10 +28,22 @@
 .tile .deposit{transform:rotateZ(-45deg) rotateX(-54deg);font-size:clamp(7px,.7vw,11px);text-shadow:0 1px 5px #000}
 @media(max-width:950px){.map-stage{height:420px}.map{width:74%}}
 @media(max-width:600px){.map-stage{height:380px}.map{width:82%;gap:2px;transform:rotateX(54deg) rotateZ(45deg) scale(.82)}.terrain-mark{font-size:5px}.structure-mark{font-size:9px}}
+
+.map-zoom{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.map-zoom button{min-width:28px;padding:4px 8px;font-size:13px}
+.map-zoom output{min-width:42px;text-align:center;color:var(--muted);font-size:10px}
+#choices{display:grid;grid-template-columns:1fr;gap:6px;min-width:0}
+.build-category{border:1px solid var(--line);border-radius:6px;background:#101d22;overflow:hidden}
+.category-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:8px 10px;background:#1a2a30;color:var(--text);border:0;font-size:10px;letter-spacing:.08em}
+.category-toggle small{color:var(--muted);font-size:9px}
+.category-items{display:flex;flex-wrap:wrap;gap:5px;padding:7px}
+.category-items[hidden]{display:none}
+.category-items .choice{font-size:10px;padding:6px 8px}
+@media(max-width:700px){.map-zoom{margin-left:0}.toolbar{align-items:stretch}.toolbar>div:last-child{width:100%}#choices{grid-template-columns:1fr 1fr}.category-items{display:grid;grid-template-columns:1fr}.category-items[hidden]{display:none}}
 </style></head><body>
 <header class="top"><div><div class="brand">OUTPOST REBORN</div><small>COLONY OPERATIONS SYSTEM</small></div><small>SECTOR 07 · SANDBOX</small></header>
 <main><section><div class="head"><div><div class="eyebrow">PLANETARY SURFACE / <span id="planet-code">NE-01</span></div><h1 id="planet-name">New Eden</h1><small class="muted">Surface operations and site survey</small></div><div><small class="muted">SOL</small><div class="turn" id="turn">001</div></div></div>
-<div class="frame"><div class="map-stage"><div class="map" id="map"></div></div><div class="legend"><span>PLAINS · ROCK · CRATER · RIDGE · ICE</span><span class="map-tools"><button class="active" data-layer="all">ALL</button><button data-layer="resources">RESOURCES</button><button data-layer="structures">STRUCTURES</button></span></div></div>
+<div class="frame"><div class="map-stage"><div class="map" id="map"></div></div><div class="legend"><span>PLAINS · ROCK · CRATER · RIDGE · ICE</span><span class="map-tools"><button class="active" data-layer="all">ALL</button><button data-layer="resources">RESOURCES</button><button data-layer="structures">STRUCTURES</button><span class="map-zoom"><button id="zoom-out" title="Zoom out">−</button><output id="zoom-level">65%</output><button id="zoom-in" title="Zoom in">+</button><button id="zoom-reset" title="Reset zoom">RESET</button></span></span></div></div>
 <div class="toolbar"><div><div class="eyebrow">CONSTRUCTION QUEUE</div><small id="selection">No site selected</small></div><div id="choices"></div></div>
 <div class="actions"><button id="build" disabled>QUEUE BUILD</button><button id="upgrade" disabled>UPGRADE SITE</button><button id="survey">SURVEY WORLD</button><span></span><button id="save">SAVE FILE</button><button id="load">LOAD FILE</button><button class="primary" id="end">END TURN　›</button><input id="file" type="file" accept=".json,application/json" hidden></div></section>
 <aside class="sidebar">
@@ -71,6 +83,8 @@ const techs={
  automation:{name:"Industrial Automation",cost:90,desc:"Construction times reduced by one turn, minimum one."}
 };
 let state,selected=null,building="solar",mapLayer="all";
+let mapZoom=.65;
+const openBuildCategories=new Set(["power","life"]);
 function rng(seed){let n=seed>>>0;return()=>((n=(n*1664525+1013904223)>>>0)/4294967296)}
 function makePlanet(seed){
  const r=rng(seed^0x51a7),temp=Math.round(-18+r()*56),gravity=+(0.55+r()*1.05).toFixed(2),atmos=["Breathable","Thin","Carbon-rich","Toxic","Trace"][Math.floor(r()*5)];
@@ -127,12 +141,25 @@ function render(){
  document.querySelector("#turn").textContent=String(state.game.turn).padStart(3,"0");document.querySelector("#planet-name").textContent=p.name;document.querySelector("#planet-code").textContent=p.code;
  document.querySelector("#population").textContent=state.colony.population.toLocaleString();document.querySelector("#morale").textContent=state.colony.morale;document.querySelector("#morale-bar").style.width=state.colony.morale+"%";
  document.querySelector("#health").textContent=state.colony.health;document.querySelector("#health-bar").style.width=state.colony.health+"%";
- const map=document.querySelector("#map");map.innerHTML="";
+ const map=document.querySelector("#map");map.style.transform="rotateX(54deg) rotateZ(45deg) scale("+mapZoom+")";document.querySelector("#zoom-level").textContent=Math.round(mapZoom*100)+"%";map.innerHTML="";
  state.tiles.forEach(t=>{const b=document.createElement("button");b.style.setProperty("--elevation",((t.elevation||0)*.7)+"px");b.className="tile "+t.terrain+(t.id===selected?" selected":"")+(t.projectId!==null?" projecting":"");const hasStructure=!!t.building,hasResource=t.minerals>=55||t.ice>=55;const show=mapLayer==="all"||(mapLayer==="resources"&&hasResource)||(mapLayer==="structures"&&hasStructure);b.classList.add(show?"layer-highlight":"layer-dim");const project=state.projects.find(x=>x.id===t.projectId);b.innerHTML="<span class='terrain-mark'>"+String(t.id+1).padStart(2,"0")+"</span>"+(t.building?"<span class='structure-mark building-"+t.building+"'>"+defs[t.building].icon+"</span><span class='level-mark'>L"+(t.level||1)+"</span>":project?"<span class='structure-mark'>⌛</span>":"");b.title="Grid "+(t.id+1)+" · "+t.terrain+" · minerals "+t.minerals+"% · ice "+t.ice+"%"+(t.building?" · "+defs[t.building].name:project?" · Building "+defs[project.building].name:"");if(!t.building&&!project&&(t.minerals>=65||t.ice>=65)){const dot=document.createElement("span");dot.className="deposit"+(t.ice>=65?" ice-node":"");dot.textContent=t.ice>=65&&t.minerals>=65?"◇◆":t.ice>=65?"❄":"◇";b.append(dot)}b.onclick=()=>{selected=t.id;render()};map.append(b)});
  document.querySelector("#selection").textContent=selected===null?"No site selected":"SECTOR "+String(selected+1).padStart(3,"0")+" · "+state.tiles[selected].terrain.toUpperCase();
  document.querySelector("#build").disabled=selected===null||!!canBuild(state.tiles[selected],building);document.querySelector("#upgrade").disabled=selected===null||!state.tiles[selected].building||!!upgradeIssue(state.tiles[selected]);
- document.querySelector("#choices").innerHTML=Object.entries(defs).map(([id,d])=>'<button class="choice '+(id===building?'active':'')+'" data-id="'+id+'" title="Cost: '+Object.entries(d.cost).map(([k,v])=>v+' '+labels[k]).join(', ')+' · '+d.turns+' turn(s)">'+d.name+'</button>').join("");
- document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{building=b.dataset.id;render()});document.querySelectorAll("[data-layer]").forEach(b=>{b.classList.toggle("active",b.dataset.layer===mapLayer);b.onclick=()=>{mapLayer=b.dataset.layer;render()}});
+ const groups=[
+ {id:"power",name:"POWER & EXTRACTION",items:["solar","mine","extractor"]},
+ {id:"life",name:"HABITATION & LIFE SUPPORT",items:["habitat","farm","atmo","shield"]},
+ {id:"industry",name:"INDUSTRY & MANUFACTURING",items:["smelter","factory","foundry"]},
+ {id:"logistics",name:"LOGISTICS & RESEARCH",items:["warehouse","lab"]}
+ ];
+ document.querySelector("#choices").innerHTML=groups.map(g=>'<section class="build-category"><button class="category-toggle" data-category="'+g.id+'"><span>'+g.name+'</span><small>'+g.items.length+' FACILITIES　'+(openBuildCategories.has(g.id)?"−":"+ ")+'</small></button><div class="category-items" '+(openBuildCategories.has(g.id)?"":"hidden")+'>'+g.items.map(id=>{const d=defs[id];return '<button class="choice '+(id===building?'active':'')+'" data-id="'+id+'" title="Cost: '+Object.entries(d.cost).map(([k,v])=>v+' '+labels[k]).join(', ')+' · '+d.turns+' turn(s)">'+d.name+'</button>'}).join("")+'</div></section>').join("");
+ document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{building=b.dataset.id;render()});
+ document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{const id=b.dataset.category;if(openBuildCategories.has(id))openBuildCategories.delete(id);else openBuildCategories.add(id);render()});
+document.querySelectorAll("[data-layer]").forEach(b=>{b.classList.toggle("active",b.dataset.layer===mapLayer);b.onclick=()=>{mapLayer=b.dataset.layer;render()}});
+ const zoom=(delta)=>{mapZoom=Math.max(.4,Math.min(1.25,Math.round((mapZoom+delta)*100)/100));render()};
+ document.querySelector("#zoom-in").onclick=()=>zoom(.1);
+ document.querySelector("#zoom-out").onclick=()=>zoom(-.1);
+ document.querySelector("#zoom-reset").onclick=()=>{mapZoom=.65;render()};
+
  document.querySelector("#planet-stats").innerHTML=[["MEAN TEMP",p.temperature+" °C"],["GRAVITY",p.gravity+" g"],["ATMOSPHERE",p.atmosphere],["PRESSURE",p.pressure+" atm"],["SURFACE WATER",p.water+"%"],["RADIATION",p.radiation+"%"],["SOLAR FLUX",p.solar+"%"]].map(([a,b])=>'<div class="stat"><small>'+a+'</small><strong>'+b+'</strong></div>').join("");
  let risks=[];if(p.atmosphere!=="Breathable")risks.push("Atmosphere is not safe for unprotected human activity.");if(p.temperature<-20||p.temperature>32)risks.push("Thermal conditions increase life-support demand.");if(p.radiation>65)risks.push("Elevated radiation threatens long-term surface operations.");
  document.querySelector("#planet-note").textContent=risks.join(" ")||"Environmental conditions are comparatively stable for early settlement.";
