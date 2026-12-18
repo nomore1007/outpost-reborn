@@ -340,6 +340,14 @@
 .structure-mark.building-farm .facility-model{filter:drop-shadow(0 4px 3px #000b)}
 .structure-mark[data-level="2"] .facility-model{transform:translateY(-7%) scale(1.04)}
 .structure-mark[data-level="3"] .facility-model{transform:translateY(-10%) scale(1.08)}
+
+/* Architectural silhouettes: wider footprints and stronger vertical profiles. */
+.structure-mark{inset:-8% -5% -2%!important;z-index:3}
+.facility-model{width:112%;height:112%;transform:translateY(-4%);filter:drop-shadow(0 6px 4px #000c)}
+.structure-mark[data-level="2"] .facility-model{transform:translateY(-7%) scale(1.04)}
+.structure-mark[data-level="3"] .facility-model{transform:translateY(-10%) scale(1.08)}
+.structure-mark.building-solar .facility-model{width:120%;height:120%;transform:translateY(-3%)}
+.structure-mark.building-shield .facility-model{filter:drop-shadow(0 0 6px #64dce5) drop-shadow(0 6px 4px #000c)}
 </style></head><body>
 <header class="top"><div><div class="brand">OUTPOST REBORN</div><small>COLONY OPERATIONS SYSTEM</small></div><small>SECTOR 07 · SANDBOX</small></header>
 <main><section><div class="head"><div><div class="eyebrow">PLANETARY SURFACE / <span id="planet-code">NE-01</span></div><h1 id="planet-name">New Eden</h1><small class="muted">Surface operations and site survey</small></div><div><small class="muted">SOL</small><div class="turn" id="turn">001</div></div></div>
@@ -358,18 +366,38 @@
 "use strict";
 
 function facilityModel(type,level=1){
- const palettes={solar:["#315c72","#17394d","#8fc7d2"],habitat:["#a6b59e","#526b68","#d6ddc3"],mine:["#b18b61","#594a3b","#d2ad7c"],farm:["#9dbb83","#416b4b","#d4e8c6"],extractor:["#8db9b7","#355a60","#d4eee0"],lab:["#9ebdc0","#405e68","#d8e9dc"],smelter:["#a47b58","#51453a","#d3a16d"],atmo:["#8eb5b4","#34575e","#d4e8dc"],shield:["#64bac2","#28536a","#c4faff"],warehouse:["#a9ad91","#53675f","#d5d5b5"],factory:["#9c9d8a","#485958","#c9cbb4"],foundry:["#a7825f","#514a40","#d8b17e"]};
- const [front,side,top]=palettes[type]||palettes.habitat;
- const roof=type==="habitat"?"M18 34 L50 12 L82 34 L82 42 L50 23 L18 42 Z":type==="farm"?"M10 34 L50 15 L90 34 L90 39 L50 24 L10 39 Z":type==="solar"?"M8 28 L50 9 L92 28 L92 34 L50 17 L8 34 Z":type==="shield"?"M17 34 Q50 -1 83 34 L83 39 Q50 8 17 39 Z": "M16 30 L50 12 L84 30 L84 37 L50 20 L16 37 Z";
- let details="";
- if(type==="solar") details='<path d="M15 29L50 13L85 29M27 34L50 23L73 34M36 39L50 32L64 39" stroke="#a9e3ed" stroke-width="2" fill="none"/>';
- else if(type==="shield") details='<ellipse cx="50" cy="29" rx="18" ry="9" fill="none" stroke="#bafaff" stroke-width="2"/>';
- else if(type==="farm") details='<path d="M28 40V31M40 45V27M52 45V27M64 40V31M76 36V30" stroke="#d8edb8" stroke-width="2"/>';
- else if(type==="smelter"||type==="foundry") details='<path d="M61 18V4H70V23" fill="#3c4744" stroke="#d6b28b" stroke-width="2"/><path d="M64 4H70" stroke="#f0b16f" stroke-width="3"/>';
- else if(type==="mine") details='<path d="M36 43V32Q50 18 64 32V43Z" fill="#15252a" stroke="#d0a979" stroke-width="2"/>';
- else details='<path d="M39 37V27H48V37M56 37V27H65V37" fill="#213a40" stroke="#d5e3ce" stroke-width="1.5"/>';
- const h=level===3?1.22:level===2?1.1:1;
- return '<svg class="facility-model model-'+type+'" viewBox="0 0 100 76" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse cx="50" cy="65" rx="39" ry="8" fill="#071116" opacity=".65"/><g transform="translate(0 '+(level===3?-5:level===2?-2:0)+')"><path d="M15 38L50 55L85 38L85 54L50 72L15 54Z" fill="'+side+'" stroke="#182d32" stroke-width="1.5"/><path d="M50 55L85 38V54L50 72Z" fill="'+side+'" stroke="#182d32" stroke-width="1.5"/><path d="M15 38L50 21L85 38L50 55Z" fill="'+front+'" stroke="#d3dfc5" stroke-width="1.5"/><path d="'+roof+'" fill="'+top+'" stroke="#e0e9d7" stroke-width="1.6"/>'+details+'</g></svg>';
+ const colors={
+  solar:["#244b62","#163444","#83c7d7"],habitat:["#9eae9c","#405b5b","#d6dfc9"],mine:["#9a7650","#463c32","#c7a274"],farm:["#729b70","#355c49","#c4e0bd"],extractor:["#83b8b9","#34545b","#d5eee2"],lab:["#8eafb6","#3d5964","#d8e8df"],smelter:["#a87950","#443b34","#d5a16c"],atmo:["#76a9ad","#31535c","#cce4dc"],shield:["#51aebc","#214b62","#bdf8f4"],warehouse:["#969d83","#46594f","#c6c9a9"],factory:["#8f988d","#394d4d","#c4cbb9"],foundry:["#9e7957","#453f37","#d5ae80"]
+ };
+ const [wall,side,roof]=colors[type]||colors.habitat;
+ const base='<ellipse cx="50" cy="82" rx="42" ry="9" fill="#071116" opacity=".72"/><path d="M8 60L50 81L92 60L92 69L50 92L8 69Z" fill="#253b3d" stroke="#172b30" stroke-width="2"/><path d="M50 81L92 60V69L50 92Z" fill="#172e34"/>';
+ const box=(x1=23,x2=77,y=40,h=24)=>'<path d="M'+x1+' '+y+'L50 '+(y-14)+'L'+x2+' '+y+'V'+(y+h)+'L50 '+(y+h+14)+'L'+x1+' '+(y+h)+'Z" fill="'+wall+'" stroke="#d6dfce" stroke-width="1.5"/><path d="M50 '+(y+h+14)+'L'+x2+' '+(y+h)+'V'+(y+h+8)+'L50 '+(y+h+22)+'Z" fill="'+side+'" stroke="#263a3b" stroke-width="1"/><path d="M'+x1+' '+y+'L50 '+(y-14)+'L'+x2+' '+y+'L50 '+(y+14)+'Z" fill="'+roof+'" stroke="#e1e9d8" stroke-width="1.5"/>';
+ let structure="";
+ if(type==="habitat"){
+  structure='<path d="M17 55V43Q17 29 31 25Q45 29 45 43V55Z" fill="'+wall+'" stroke="#e0e9d8" stroke-width="1.5"/><path d="M17 43Q31 24 45 43" fill="none" stroke="'+roof+'" stroke-width="5"/><path d="M48 58V42Q48 29 62 25Q76 29 76 42V58Z" fill="'+wall+'" stroke="#dce7d8" stroke-width="1.5"/><path d="M48 42Q62 24 76 42" fill="none" stroke="'+roof+'" stroke-width="5"/><path d="M31 47V54M62 46V55" stroke="#19343b" stroke-width="5"/><path d="M31 47V51M62 46V52" stroke="#bce6df" stroke-width="2"/><path d="M41 57L50 62L58 58" fill="none" stroke="#d6e3ce" stroke-width="4"/>';
+ }else if(type==="solar"){
+  structure='<path d="M17 58L50 42L83 58L50 74Z" fill="#24495c" stroke="#b6e4e7" stroke-width="2"/><path d="M17 58L50 74V78L17 62ZM50 74L83 58V62L50 78Z" fill="#718b85"/><path d="M24 57L50 45L76 57L50 69Z" fill="#17435c" stroke="#a8d9df" stroke-width="1.5"/><path d="M37 51L37 63M50 45V69M63 51V63M24 57L50 69L76 57" stroke="#8dc9d6" stroke-width="1.5"/><path d="M31 65V76M69 65V76M50 72V82" stroke="#c0cbbb" stroke-width="2"/>';
+ }else if(type==="mine"){
+  structure='<path d="M17 61V40L50 22L83 40V61L50 78Z" fill="'+side+'" stroke="#d4b58a" stroke-width="2"/><path d="M17 40L50 22L83 40L50 58Z" fill="'+roof+'" stroke="#e3d1ae" stroke-width="1.5"/><path d="M34 62V48Q50 30 66 48V70L50 80L34 70Z" fill="#101e22" stroke="#d0a36e" stroke-width="3"/><path d="M28 38L28 29M72 38V29M28 29L72 29" stroke="#c7b18a" stroke-width="3"/><path d="M28 29L28 24M72 29V24" stroke="#d4d8c4" stroke-width="2"/>';
+ }else if(type==="farm"){
+  structure='<path d="M12 59L50 38L88 59V68L50 88L12 68Z" fill="#365f4b" stroke="#d1e5c4" stroke-width="2"/><path d="M12 59L50 38L88 59L50 79Z" fill="#91c4a0" fill-opacity=".55" stroke="#d9f0d8" stroke-width="2"/><path d="M50 38V79M31 49V69M69 49V69M12 59L50 79L88 59" stroke="#d9eee0" stroke-width="1.5"/><path d="M24 62L24 72M37 57L37 77M63 57L63 77M76 62L76 72" stroke="#c6e6a4" stroke-width="3"/>';
+ }else if(type==="extractor"||type==="atmo"){
+  structure='<path d="M32 65V39Q32 24 50 20Q68 24 68 39V65L50 78Z" fill="'+wall+'" stroke="#d8e8dc" stroke-width="2"/><ellipse cx="50" cy="39" rx="18" ry="9" fill="'+roof+'" stroke="#eff7e9" stroke-width="2"/><path d="M32 52Q50 64 68 52" fill="none" stroke="'+side+'" stroke-width="4"/><path d="M44 29V12H56V29" fill="#526f70" stroke="#d8e8dc" stroke-width="2"/><path d="M41 12H59" stroke="#b8e5dc" stroke-width="3"/><path d="M50 78V86" stroke="#b7d7cf" stroke-width="3"/>';
+  if(type==="atmo")structure+='<path d="M28 43H72M28 50H72M28 57H72" stroke="#c4e4dc" stroke-width="2"/><circle cx="50" cy="39" r="4" fill="#baf4e8"/>';
+  else structure+='<path d="M42 61V70M58 61V70" stroke="#bff0ec" stroke-width="3"/>';
+ }else if(type==="shield"){
+  structure='<path d="M17 66Q17 35 50 22Q83 35 83 66L50 82Z" fill="#317b8c" stroke="#c0ffff" stroke-width="2"/><path d="M24 64Q24 41 50 30Q76 41 76 64" fill="none" stroke="#d2ffff" stroke-width="3"/><path d="M17 66L50 82L83 66" fill="none" stroke="#8debf0" stroke-width="3"/><ellipse cx="50" cy="65" rx="33" ry="13" fill="none" stroke="#a6faff" stroke-width="2"/><path d="M50 22V9" stroke="#c9ffff" stroke-width="3"/><circle cx="50" cy="8" r="4" fill="#d7ffff"/>';
+ }else if(type==="lab"){
+  structure=box(22,78,42,22)+'<path d="M36 41V24Q50 9 64 24V41Z" fill="#5e8990" stroke="#e0eee2" stroke-width="2"/><path d="M36 24Q50 9 64 24" fill="none" stroke="#d5f1e9" stroke-width="3"/><path d="M50 12V2M45 7H55" stroke="#b9e8e3" stroke-width="2"/><rect x="42" y="54" width="16" height="11" fill="#18343d" stroke="#b8e3dc" stroke-width="1.5"/>';
+ }else if(type==="smelter"||type==="foundry"){
+  structure=box(20,80,46,22)+'<path d="M60 45V12H73V50Z" fill="#4c4d43" stroke="#d5b38b" stroke-width="2"/><path d="M59 12H74L70 7H63Z" fill="#d4a16e"/><path d="M64 7Q59 1 66 -2Q72 2 69 7" fill="#f3a15b" opacity=".8"/><path d="M27 46V32H42V46" fill="#273a3b" stroke="#d7c3a1" stroke-width="2"/><path d="M32 51V63M38 51V63M48 52V63" stroke="#e0b57d" stroke-width="2"/>';
+ }else if(type==="warehouse"){
+  structure=box(15,85,42,27)+'<path d="M20 41L50 25L80 41" fill="none" stroke="#e2e6d3" stroke-width="4"/><path d="M37 49V69M50 46V76M63 49V69" stroke="#425b52" stroke-width="3"/><path d="M34 52H66V68H34Z" fill="#243b3b" stroke="#d0d7bd" stroke-width="2"/>';
+ }else{
+  structure=box(16,84,44,25)+'<path d="M18 43V27H34V43M42 43V20H58V43M66 43V27H82V43" fill="#596a60" stroke="#d7dfcd" stroke-width="2"/><path d="M22 27H30M46 20H54M70 27H78" stroke="#d8b17e" stroke-width="3"/><path d="M27 53V69M43 53V69M59 53V69M75 53V69" stroke="#243a3b" stroke-width="3"/>';
+ }
+ const lift=level===3?-7:level===2?-3:0;
+ return '<svg class="facility-model model-'+type+'" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(0 '+lift+')">'+base+structure+'</g></svg>';
 }
 const defs={
  habitat:{name:"Habitat",icon:"⌂",cost:{metal:45,energy:10},terrain:["plain","crater","ridge"],turns:2},
