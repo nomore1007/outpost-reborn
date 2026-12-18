@@ -374,6 +374,12 @@
 .tile .structure-mark.building-solar .facility-model{width:128%!important;height:128%!important}
 .tile .structure-mark.building-shield .facility-model{filter:drop-shadow(0 0 6px #55dbe7) drop-shadow(0 5px 4px #000d)!important}
 .tile .facility-model path{stroke-linejoin:round;stroke-linecap:round}
+
+/* Solid architectural mass: reduce neon outline and icon-like linework. */
+.tile .facility-model{filter:drop-shadow(0 7px 5px #000e)!important}
+.tile .facility-model path{stroke-linejoin:round;stroke-linecap:round}
+.tile .facility-model path[stroke]{stroke-width:1.25}
+.tile .structure-mark.building-shield .facility-model{filter:drop-shadow(0 0 3px #3d929b) drop-shadow(0 7px 5px #000e)!important}
 </style></head><body>
 <header class="top"><div><div class="brand">OUTPOST REBORN</div><small>COLONY OPERATIONS SYSTEM</small></div><small>SECTOR 07 · SANDBOX</small></header>
 <main><section><div class="head"><div><div class="eyebrow">PLANETARY SURFACE / <span id="planet-code">NE-01</span></div><h1 id="planet-name">New Eden</h1><small class="muted">Surface operations and site survey</small></div><div><small class="muted">SOL</small><div class="turn" id="turn">001</div></div></div>
@@ -392,38 +398,38 @@
 "use strict";
 
 function facilityModel(type,level=1){
- const colors={
-  solar:["#244b62","#163444","#83c7d7"],habitat:["#9eae9c","#405b5b","#d6dfc9"],mine:["#9a7650","#463c32","#c7a274"],farm:["#729b70","#355c49","#c4e0bd"],extractor:["#83b8b9","#34545b","#d5eee2"],lab:["#8eafb6","#3d5964","#d8e8df"],smelter:["#a87950","#443b34","#d5a16c"],atmo:["#76a9ad","#31535c","#cce4dc"],shield:["#51aebc","#214b62","#bdf8f4"],warehouse:["#969d83","#46594f","#c6c9a9"],factory:["#8f988d","#394d4d","#c4cbb9"],foundry:["#9e7957","#453f37","#d5ae80"]
+ const palette={
+  solar:["#526b70","#263f49","#173e55"],habitat:["#aeb8a3","#52645c","#d6d5b8"],mine:["#927456","#493f36","#b28a5c"],farm:["#789a72","#385c4b","#a8c9a0"],extractor:["#83a9a5","#36565a","#b8d2c5"],lab:["#8ca8a5","#405a60","#b8c9b9"],smelter:["#9b7656","#4c4037","#b88b60"],atmo:["#739b9c","#36565a","#a8c8bd"],shield:["#4e8990","#244a58","#80cbd0"],warehouse:["#929b83","#4b5b50","#b8b99b"],factory:["#858f84","#3f504d","#aeb9a8"],foundry:["#987454","#4a4038","#b58a62"]
  };
- const [wall,side,roof]=colors[type]||colors.habitat;
- const base='<ellipse cx="50" cy="82" rx="42" ry="9" fill="#071116" opacity=".72"/><path d="M8 60L50 81L92 60L92 69L50 92L8 69Z" fill="#253b3d" stroke="#172b30" stroke-width="2"/><path d="M50 81L92 60V69L50 92Z" fill="#172e34"/>';
- const box=(x1=23,x2=77,y=40,h=24)=>'<path d="M'+x1+' '+y+'L50 '+(y-14)+'L'+x2+' '+y+'V'+(y+h)+'L50 '+(y+h+14)+'L'+x1+' '+(y+h)+'Z" fill="'+wall+'" stroke="#d6dfce" stroke-width="1.5"/><path d="M50 '+(y+h+14)+'L'+x2+' '+(y+h)+'V'+(y+h+8)+'L50 '+(y+h+22)+'Z" fill="'+side+'" stroke="#263a3b" stroke-width="1"/><path d="M'+x1+' '+y+'L50 '+(y-14)+'L'+x2+' '+y+'L50 '+(y+14)+'Z" fill="'+roof+'" stroke="#e1e9d8" stroke-width="1.5"/>';
- let structure="";
+ const [front,side,roof]=palette[type]||palette.habitat;
+ const foundation='<ellipse cx="50" cy="82" rx="39" ry="7" fill="#050d10" opacity=".65"/><path d="M12 61L50 79L88 61V69L50 89L12 69Z" fill="#263a3d"/><path d="M50 79L88 61V69L50 89Z" fill="#172b30"/>';
+ const mass=(x=27,w=46,top=35,bottom=68)=>'<path d="M'+x+' '+top+'L50 '+(top-13)+'L'+(x+w)+' '+top+'V'+bottom+'L50 '+(bottom+13)+'L'+x+' '+bottom+'Z" fill="'+front+'"/><path d="M50 '+(top-13)+'L'+(x+w)+' '+top+'V'+bottom+'L50 '+(bottom+13)+'Z" fill="'+side+'"/><path d="M'+x+' '+top+'L50 '+(top-13)+'L'+(x+w)+' '+top+'L50 '+(top+13)+'Z" fill="'+roof+'"/>';
+ let details="";
  if(type==="habitat"){
-  structure='<path d="M17 55V43Q17 29 31 25Q45 29 45 43V55Z" fill="'+wall+'" stroke="#e0e9d8" stroke-width="1.5"/><path d="M17 43Q31 24 45 43" fill="none" stroke="'+roof+'" stroke-width="5"/><path d="M48 58V42Q48 29 62 25Q76 29 76 42V58Z" fill="'+wall+'" stroke="#dce7d8" stroke-width="1.5"/><path d="M48 42Q62 24 76 42" fill="none" stroke="'+roof+'" stroke-width="5"/><path d="M31 47V54M62 46V55" stroke="#19343b" stroke-width="5"/><path d="M31 47V51M62 46V52" stroke="#bce6df" stroke-width="2"/><path d="M41 57L50 62L58 58" fill="none" stroke="#d6e3ce" stroke-width="4"/>';
+  details='<path d="M22 51V43C22 31 34 23 44 35V51Z" fill="#8da99d"/><path d="M22 43C22 31 34 23 44 35" fill="none" stroke="#d9e3c9" stroke-width="2"/><path d="M48 51V40C48 27 62 21 76 36V51Z" fill="#8da99d"/><path d="M48 40C48 27 62 21 76 36" fill="none" stroke="#e0e5ce" stroke-width="2"/><path d="M30 49V55M63 48V55" stroke="#243d43" stroke-width="5"/><path d="M30 49V53M63 48V53" stroke="#b9d9cf" stroke-width="2"/>';
  }else if(type==="solar"){
-  structure='<path d="M17 58L50 42L83 58L50 74Z" fill="#24495c" stroke="#b6e4e7" stroke-width="2"/><path d="M17 58L50 74V78L17 62ZM50 74L83 58V62L50 78Z" fill="#718b85"/><path d="M24 57L50 45L76 57L50 69Z" fill="#17435c" stroke="#a8d9df" stroke-width="1.5"/><path d="M37 51L37 63M50 45V69M63 51V63M24 57L50 69L76 57" stroke="#8dc9d6" stroke-width="1.5"/><path d="M31 65V76M69 65V76M50 72V82" stroke="#c0cbbb" stroke-width="2"/>';
+  details='<path d="M16 48L50 31L84 48L50 65Z" fill="#173e55" stroke="#a5cbd0" stroke-width="1.2"/><path d="M16 48L50 65V69L16 52ZM50 65L84 48V52L50 69Z" fill="#667e78"/><path d="M27 46L50 35L73 46L50 58Z" fill="#245b78"/><path d="M38 40L38 52M50 35V58M62 40V52M27 46L50 58L73 46" stroke="#7eafbd" stroke-width="1"/><path d="M29 60L29 76M71 60L71 76M50 66V82" stroke="#9eaa9b" stroke-width="2.5"/>';
  }else if(type==="mine"){
-  structure='<path d="M17 61V40L50 22L83 40V61L50 78Z" fill="'+side+'" stroke="#d4b58a" stroke-width="2"/><path d="M17 40L50 22L83 40L50 58Z" fill="'+roof+'" stroke="#e3d1ae" stroke-width="1.5"/><path d="M34 62V48Q50 30 66 48V70L50 80L34 70Z" fill="#101e22" stroke="#d0a36e" stroke-width="3"/><path d="M28 38L28 29M72 38V29M28 29L72 29" stroke="#c7b18a" stroke-width="3"/><path d="M28 29L28 24M72 29V24" stroke="#d4d8c4" stroke-width="2"/>';
+  details='<path d="M32 67V48Q50 27 68 48V67L50 78Z" fill="#111d20"/><path d="M28 48Q50 21 72 48" fill="none" stroke="#c2a078" stroke-width="5"/><path d="M28 46V34M72 46V34M28 34H72" stroke="#78664e" stroke-width="3"/><path d="M35 57V68M65 57V68" stroke="#a17e55" stroke-width="2"/>';
  }else if(type==="farm"){
-  structure='<path d="M12 59L50 38L88 59V68L50 88L12 68Z" fill="#365f4b" stroke="#d1e5c4" stroke-width="2"/><path d="M12 59L50 38L88 59L50 79Z" fill="#91c4a0" fill-opacity=".55" stroke="#d9f0d8" stroke-width="2"/><path d="M50 38V79M31 49V69M69 49V69M12 59L50 79L88 59" stroke="#d9eee0" stroke-width="1.5"/><path d="M24 62L24 72M37 57L37 77M63 57L63 77M76 62L76 72" stroke="#c6e6a4" stroke-width="3"/>';
+  details='<path d="M15 50L50 31L85 50V56L50 75L15 56Z" fill="#47745b"/><path d="M15 50L50 31L85 50L50 69Z" fill="#91b99a" fill-opacity=".7"/><path d="M50 31V69M27 43V62M73 43V62M15 50L50 69L85 50" stroke="#d0dfc2" stroke-width="1.5"/><path d="M25 54L25 64M37 48L37 68M63 48L63 68M75 54L75 64" stroke="#d0e2a7" stroke-width="3"/>';
  }else if(type==="extractor"||type==="atmo"){
-  structure='<path d="M32 65V39Q32 24 50 20Q68 24 68 39V65L50 78Z" fill="'+wall+'" stroke="#d8e8dc" stroke-width="2"/><ellipse cx="50" cy="39" rx="18" ry="9" fill="'+roof+'" stroke="#eff7e9" stroke-width="2"/><path d="M32 52Q50 64 68 52" fill="none" stroke="'+side+'" stroke-width="4"/><path d="M44 29V12H56V29" fill="#526f70" stroke="#d8e8dc" stroke-width="2"/><path d="M41 12H59" stroke="#b8e5dc" stroke-width="3"/><path d="M50 78V86" stroke="#b7d7cf" stroke-width="3"/>';
-  if(type==="atmo")structure+='<path d="M28 43H72M28 50H72M28 57H72" stroke="#c4e4dc" stroke-width="2"/><circle cx="50" cy="39" r="4" fill="#baf4e8"/>';
-  else structure+='<path d="M42 61V70M58 61V70" stroke="#bff0ec" stroke-width="3"/>';
+  details='<path d="M35 67V38Q35 25 50 21Q65 25 65 38V67L50 76Z" fill="'+front+'"/><path d="M35 38Q50 19 65 38L50 48Z" fill="'+roof+'"/><path d="M42 29V13H58V29Z" fill="#526d6c"/><path d="M40 13H60L57 9H43Z" fill="#b8c8b8"/><path d="M35 52L50 60L65 52" fill="none" stroke="'+side+'" stroke-width="4"/>';
+  if(type==="atmo")details+='<path d="M36 43H64M36 50H64M36 57H64" stroke="#b7d1c6" stroke-width="2"/>';
+  else details+='<path d="M43 67V76M57 67V76" stroke="#c0d8d0" stroke-width="3"/>';
  }else if(type==="shield"){
-  structure='<path d="M17 66Q17 35 50 22Q83 35 83 66L50 82Z" fill="#317b8c" stroke="#c0ffff" stroke-width="2"/><path d="M24 64Q24 41 50 30Q76 41 76 64" fill="none" stroke="#d2ffff" stroke-width="3"/><path d="M17 66L50 82L83 66" fill="none" stroke="#8debf0" stroke-width="3"/><ellipse cx="50" cy="65" rx="33" ry="13" fill="none" stroke="#a6faff" stroke-width="2"/><path d="M50 22V9" stroke="#c9ffff" stroke-width="3"/><circle cx="50" cy="8" r="4" fill="#d7ffff"/>';
+  details='<path d="M18 65Q18 39 50 23Q82 39 82 65L50 82Z" fill="#34707c"/><path d="M25 62Q25 42 50 30Q75 42 75 62" fill="none" stroke="#a9dfe0" stroke-width="2"/><path d="M18 65L50 82L82 65" fill="none" stroke="#80cbd0" stroke-width="2"/><ellipse cx="50" cy="65" rx="31" ry="11" fill="none" stroke="#7ec5ca" stroke-width="2"/><path d="M50 23V12" stroke="#b4dedb" stroke-width="3"/>';
  }else if(type==="lab"){
-  structure=box(22,78,42,22)+'<path d="M36 41V24Q50 9 64 24V41Z" fill="#5e8990" stroke="#e0eee2" stroke-width="2"/><path d="M36 24Q50 9 64 24" fill="none" stroke="#d5f1e9" stroke-width="3"/><path d="M50 12V2M45 7H55" stroke="#b9e8e3" stroke-width="2"/><rect x="42" y="54" width="16" height="11" fill="#18343d" stroke="#b8e3dc" stroke-width="1.5"/>';
+  details=mass(24,52,43,67)+'<path d="M38 43V29Q50 14 62 29V43Z" fill="#668b8c"/><path d="M38 29Q50 14 62 29" fill="none" stroke="#cbdccf" stroke-width="2"/><path d="M50 15V5M45 10H55" stroke="#b8d5cb" stroke-width="2"/><path d="M42 57H58V67H42Z" fill="#1c343b"/>';
  }else if(type==="smelter"||type==="foundry"){
-  structure=box(20,80,46,22)+'<path d="M60 45V12H73V50Z" fill="#4c4d43" stroke="#d5b38b" stroke-width="2"/><path d="M59 12H74L70 7H63Z" fill="#d4a16e"/><path d="M64 7Q59 1 66 -2Q72 2 69 7" fill="#f3a15b" opacity=".8"/><path d="M27 46V32H42V46" fill="#273a3b" stroke="#d7c3a1" stroke-width="2"/><path d="M32 51V63M38 51V63M48 52V63" stroke="#e0b57d" stroke-width="2"/>';
+  details=mass(22,56,44,68)+'<path d="M61 46V12H74V52Z" fill="#4a4d45"/><path d="M59 12H76L72 7H63Z" fill="#aa8967"/><path d="M64 7Q60 1 67 -2Q73 2 70 7" fill="#d18a52" opacity=".55"/><path d="M27 48V34H42V48Z" fill="#27383a"/><path d="M31 55V67M38 55V67M49 56V68" stroke="#c39a69" stroke-width="2"/>';
  }else if(type==="warehouse"){
-  structure=box(15,85,42,27)+'<path d="M20 41L50 25L80 41" fill="none" stroke="#e2e6d3" stroke-width="4"/><path d="M37 49V69M50 46V76M63 49V69" stroke="#425b52" stroke-width="3"/><path d="M34 52H66V68H34Z" fill="#243b3b" stroke="#d0d7bd" stroke-width="2"/>';
+  details=mass(15,70,39,69)+'<path d="M23 42L50 27L77 42" fill="none" stroke="#c5c9ad" stroke-width="3"/><path d="M34 52H66V69H34Z" fill="#243b3a"/><path d="M38 53V68M50 50V70M62 53V68" stroke="#718579" stroke-width="2"/>';
  }else{
-  structure=box(16,84,44,25)+'<path d="M18 43V27H34V43M42 43V20H58V43M66 43V27H82V43" fill="#596a60" stroke="#d7dfcd" stroke-width="2"/><path d="M22 27H30M46 20H54M70 27H78" stroke="#d8b17e" stroke-width="3"/><path d="M27 53V69M43 53V69M59 53V69M75 53V69" stroke="#243a3b" stroke-width="3"/>';
+  details=mass(17,66,41,69)+'<path d="M20 43V26H34V43ZM43 40V18H57V40ZM66 43V26H80V43Z" fill="#68776a"/><path d="M22 27H32M45 19H55M68 27H78" stroke="#c5a27c" stroke-width="2"/><path d="M27 55V68M43 53V69M59 53V69M75 55V68" stroke="#253b3b" stroke-width="3"/>';
  }
  const lift=level===3?-7:level===2?-3:0;
- return '<svg class="facility-model model-'+type+'" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(0 '+lift+')">'+base+structure+'</g></svg>';
+ return '<svg class="facility-model model-'+type+'" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(0 '+lift+')">'+foundation+mass()+details+'</g></svg>';
 }
 const defs={
  habitat:{name:"Habitat",icon:"⌂",cost:{metal:45,energy:10},terrain:["plain","crater","ridge"],turns:2},
