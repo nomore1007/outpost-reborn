@@ -212,6 +212,98 @@
 .structure-mark.building-warehouse .model-detail{left:36%;right:36%;bottom:18%;height:31%;background:repeating-linear-gradient(90deg,#172d35 0 18%,#a7b6a2 19% 24%,#203a40 25% 44%);border:2px solid #b8c6a8}
 @media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar .wide{grid-column:1/-1}}
 @media(max-width:650px){main{padding:16px 3vw}.sidebar{display:flex}.map-stage{height:390px}.frame{padding:8px}.legend{align-items:flex-start}.map-tools{flex-wrap:wrap;justify-content:flex-start}.map-zoom{margin-left:0}}
+
+/* True raised colony geometry: the site is a footprint, walls rise from it, roofs cap the walls. */
+.map{transition:transform .18s ease-out}
+.map-stage.is-panning .map{transition:none}
+.structure-mark{
+  inset:3% 2% 3% !important; display:block !important; overflow:visible !important;
+  border:0 !important; border-radius:0 !important; background:transparent !important;
+  box-shadow:none !important; color:transparent !important; font-size:0 !important;
+  transform:translateZ(5px) scale(1.22) !important;
+  transform-style:preserve-3d !important; isolation:isolate;
+}
+.structure-mark::before,.structure-mark::after{content:none !important;display:none !important}
+.model-base,.model-body,.model-roof,.model-detail{position:absolute;display:block;transform-style:preserve-3d}
+.model-base{
+  left:12%;right:12%;bottom:9%;height:66%;z-index:0;
+  background:linear-gradient(135deg,#9aab91 0 18%,#52675f 19% 80%,#253a3c 81%);
+  border:2px solid #c1d0b5;box-shadow:0 0 0 3px #14292b,0 7px 0 #172a2c,0 12px 10px #000e;
+  transform:translateZ(2px);
+}
+.model-body{
+  left:23%;right:23%;bottom:18%;height:43%;z-index:2;
+  border:1px solid #d1d9c5;
+  background:linear-gradient(90deg,#263c43,#9eaa96 17%,#536d6a 50%,#b5c1a7 83%,#263b40);
+  box-shadow:0 0 0 1px #192f35, inset 0 0 8px #e7f3d833;
+  transform-origin:bottom center;transform:rotateX(90deg) translateZ(0);
+}
+.model-body::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:100%;
+  background:linear-gradient(90deg,#1b3038,#59716d 25%,#8e9c8b 52%,#435b5c);
+  border:1px solid #263f43;transform-origin:bottom center;
+  transform:rotateX(-90deg) translateZ(0);opacity:.98;
+}
+.model-body::after{
+  content:"";position:absolute;top:0;bottom:0;right:-16%;width:16%;
+  background:linear-gradient(90deg,#354c4e,#172d34);border:1px solid #243d42;
+  transform-origin:left center;transform:rotateY(90deg);
+}
+.model-roof{
+  left:19%;right:19%;bottom:48%;height:48%;z-index:4;
+  border:2px solid #e0e8d6;
+  background:linear-gradient(135deg,#d5ddc3,#71877b 45%,#344c50);
+  box-shadow:0 0 0 2px #263d40,0 0 0 4px #101f24,0 8px 7px #000b;
+  transform:translateZ(38px);
+}
+.model-detail{
+  left:35%;right:35%;bottom:19%;height:23%;z-index:5;
+  border:2px solid #b8d0c1;background:linear-gradient(#b9d9cf 0 12%,#132b35 13% 100%);
+  box-shadow:0 0 8px #b4e5d966;transform:rotateX(90deg) translateZ(3px);transform-origin:bottom center;
+}
+.structure-glyph{display:none !important}
+.structure-mark[data-level="2"] .model-roof{transform:translateZ(48px)}
+.structure-mark[data-level="3"] .model-roof{transform:translateZ(60px)}
+.structure-mark[data-level="2"] .model-body{height:52%}
+.structure-mark[data-level="3"] .model-body{height:60%}
+.structure-mark[data-level="3"] .model-base{box-shadow:0 0 0 3px #14292b,0 9px 0 #172a2c,0 15px 12px #000e}
+/* Facility silhouettes, each with a distinct footprint and roofline. */
+.structure-mark.building-solar .model-base{left:1%;right:1%;bottom:10%;height:58%;background:#3c5558;transform:translateZ(2px)}
+.structure-mark.building-solar .model-body{left:5%;right:5%;bottom:26%;height:8%;background:repeating-linear-gradient(90deg,#173d55 0 13%,#a4d5dc 14% 16%,#28566b 17% 29%);border:2px solid #b5dce0;transform:rotateX(90deg) translateZ(0)}
+.structure-mark.building-solar .model-body::before{background:linear-gradient(#a8c8c4,#355b69)}
+.structure-mark.building-solar .model-roof{left:4%;right:4%;bottom:33%;height:53%;background:repeating-linear-gradient(90deg,#1a3e57 0 12%,#80b8c8 13% 15%,#234d63 16% 27%);border:2px solid #b5dce0;transform:translateZ(9px) rotateX(24deg)}
+.structure-mark.building-solar .model-detail{left:10%;right:10%;bottom:15%;height:35%;border:0;background:repeating-linear-gradient(90deg,transparent 0 23%,#c2d0bd 24% 27%,transparent 28% 50%);box-shadow:none;transform:translateZ(5px)}
+.structure-mark.building-habitat .model-base{left:17%;right:17%;height:67%}
+.structure-mark.building-habitat .model-body{left:25%;right:25%;height:56%;background:linear-gradient(90deg,#293e43,#a8b39b 18%,#748779 45%,#c0c4a4 78%,#34494a)}
+.structure-mark.building-habitat .model-roof{left:18%;right:18%;bottom:68%;height:30%;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(135deg,#e0d8b4,#667b75);transform:translateZ(51px)}
+.structure-mark.building-habitat .model-detail{left:40%;right:40%;height:29%}
+.structure-mark.building-mine .model-body{left:10%;right:10%;height:51%;background:linear-gradient(90deg,#3c3934,#b18a61 18%,#77634d 50%,#c39b6c 82%,#30383a)}
+.structure-mark.building-mine .model-roof{left:7%;right:7%;bottom:51%;height:42%;clip-path:polygon(15% 0,85% 0,100% 100%,0 100%);background:linear-gradient(135deg,#c3a078,#625541);transform:translateZ(42px)}
+.structure-mark.building-mine .model-detail{left:32%;right:32%;bottom:18%;height:38%;background:#101e24;border:3px solid #c09a6d}
+.structure-mark.building-smelter .model-body,.structure-mark.building-foundry .model-body,.structure-mark.building-factory .model-body{left:10%;right:10%;height:54%;background:linear-gradient(90deg,#28383b,#b18a62 18%,#6d6557 48%,#c0a078 80%,#293b3e)}
+.structure-mark.building-smelter .model-roof,.structure-mark.building-foundry .model-roof{left:29%;right:29%;bottom:55%;height:40%;background:linear-gradient(135deg,#b8a184,#35484a);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);transform:translateZ(43px)}
+.structure-mark.building-smelter .model-detail,.structure-mark.building-foundry .model-detail{left:42%;right:42%;bottom:89%;height:26%;background:linear-gradient(90deg,#27373a,#d18a53,#3b4140);border:2px solid #e4ad73;box-shadow:0 0 12px #ed9957}
+.structure-mark.building-factory .model-roof{left:8%;right:8%;bottom:55%;height:42%;background:linear-gradient(135deg,#b7c1a8,#4c5d5a);clip-path:polygon(0 100%,0 35%,22% 35%,22% 0,44% 0,44% 35%,67% 35%,67% 0,88% 0,88% 100%);transform:translateZ(43px)}
+.structure-mark.building-factory .model-detail{left:25%;right:25%;bottom:22%;height:19%;background:repeating-linear-gradient(90deg,#182f37 0 18%,#c5c5a5 19% 23%,#29434a 24% 42%)}
+.structure-mark.building-farm .model-body{left:5%;right:5%;height:42%;background:repeating-linear-gradient(90deg,#234c39 0 12%,#a8c98a 13% 18%,#42694a 19% 30%);border:2px solid #c4d8a3}
+.structure-mark.building-farm .model-roof{left:3%;right:3%;bottom:50%;height:44%;background:linear-gradient(135deg,#426f68aa,#c9e4d0bb,#527e72aa);clip-path:polygon(0 100%,12% 0,88% 0,100% 100%);border-color:#d8ead0;transform:translateZ(35px)}
+.structure-mark.building-extractor .model-body,.structure-mark.building-atmo .model-body{left:27%;right:27%;height:58%;border-radius:45% 45% 5px 5px;background:linear-gradient(90deg,#29474e,#b5d0c2 45%,#34545a)}
+.structure-mark.building-extractor .model-roof,.structure-mark.building-atmo .model-roof{left:19%;right:19%;bottom:62%;height:28%;border-radius:50%;background:radial-gradient(ellipse,#e2f2d8,#7baba0 60%,#385e63);clip-path:none;transform:translateZ(49px)}
+.structure-mark.building-extractor .model-detail{left:42%;right:42%;height:30%;background:#142b32;border:2px solid #9bc8bd}
+.structure-mark.building-shield .model-base{left:3%;right:3%;bottom:13%;height:65%;border-radius:50%;background:#355c62;border:3px solid #93e3e5;box-shadow:0 0 13px #61d5df,0 7px 0 #1d343b}
+.structure-mark.building-shield .model-body{left:20%;right:20%;height:58%;border-radius:50% 50% 42% 42%;background:radial-gradient(ellipse at 35% 25%,#e2ffff,#75c8d0 24%,#326b7b 58%,#203b49);border:2px solid #b2f2ed;box-shadow:0 0 14px #5bd8e6}
+.structure-mark.building-shield .model-roof{left:28%;right:28%;bottom:62%;height:24%;border-radius:50%;background:transparent;border:3px solid #b9faff;box-shadow:0 0 9px #a6f7ff;transform:translateZ(51px)}
+.structure-mark.building-shield .model-detail{display:none}
+.structure-mark.building-lab .model-body{left:13%;right:13%;height:54%;background:linear-gradient(90deg,#2c4854,#c2d5c9 20%,#678993 50%,#d4e0d2 80%,#29434c)}
+.structure-mark.building-lab .model-roof{left:8%;right:8%;bottom:55%;height:40%;background:linear-gradient(135deg,#d9e7d8,#587d83);transform:translateZ(43px)}
+.structure-mark.building-lab .model-detail{left:38%;right:38%;height:34%;background:linear-gradient(#9ce5e2 0 15%,#193a48 16% 100%);box-shadow:0 0 9px #8ee4e4}
+.structure-mark.building-warehouse .model-body{left:8%;right:8%;height:52%;background:repeating-linear-gradient(90deg,#4c6461 0 17%,#b8b89b 18% 22%,#526a65 23% 40%)}
+.structure-mark.building-warehouse .model-roof{left:4%;right:4%;bottom:54%;height:40%;background:linear-gradient(135deg,#d0c9a9,#586c65);clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);transform:translateZ(43px)}
+.structure-mark.building-atmo .model-detail{left:42%;right:42%;height:30%;background:linear-gradient(#c5e4d5,#1b353e);border:2px solid #b8d7c7}
+.structure-mark.building-project .model-body{background:#a87a38;border-color:#f5d89b}
+.structure-mark.building-project .model-roof{background:#f0c77b}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar .wide{grid-column:1/-1}}
+@media(max-width:650px){main{padding:16px 3vw}.sidebar{display:flex}.map-stage{height:390px}.frame{padding:8px}.legend{align-items:flex-start}.map-tools{flex-wrap:wrap;justify-content:flex-start}.map-zoom{margin-left:0}}
 </style></head><body>
 <header class="top"><div><div class="brand">OUTPOST REBORN</div><small>COLONY OPERATIONS SYSTEM</small></div><small>SECTOR 07 · SANDBOX</small></header>
 <main><section><div class="head"><div><div class="eyebrow">PLANETARY SURFACE / <span id="planet-code">NE-01</span></div><h1 id="planet-name">New Eden</h1><small class="muted">Surface operations and site survey</small></div><div><small class="muted">SOL</small><div class="turn" id="turn">001</div></div></div>
@@ -255,7 +347,7 @@ const techs={
  automation:{name:"Industrial Automation",cost:90,desc:"Construction times reduced by one turn, minimum one."}
 };
 let state,selected=null,building="solar",mapLayer="all";
-let mapZoom=1.0,mapPanX=0,mapPanY=0,panPointer=null,panMoved=false,suppressTileClick=false;
+let mapZoom=1.5,mapPanX=0,mapPanY=0,panPointer=null,panMoved=false,suppressTileClick=false;
 const openBuildCategories=new Set(["power","life"]);
 function rng(seed){let n=seed>>>0;return()=>((n=(n*1664525+1013904223)>>>0)/4294967296)}
 function makePlanet(seed){
@@ -327,10 +419,10 @@ function render(){
  document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{building=b.dataset.id;render()});
  document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{const id=b.dataset.category;if(openBuildCategories.has(id))openBuildCategories.delete(id);else openBuildCategories.add(id);render()});
 document.querySelectorAll("[data-layer]").forEach(b=>{b.classList.toggle("active",b.dataset.layer===mapLayer);b.onclick=()=>{mapLayer=b.dataset.layer;render()}});
- const zoom=(delta)=>{mapZoom=Math.max(.5,Math.min(2.0,Math.round((mapZoom+delta)*100)/100));render()};
- document.querySelector("#zoom-in").onclick=()=>zoom(.1);
- document.querySelector("#zoom-out").onclick=()=>zoom(-.1);
- document.querySelector("#zoom-reset").onclick=()=>{mapZoom=1.0;mapPanX=0;mapPanY=0;render()};
+ const zoom=(delta)=>{mapZoom=Math.max(.75,Math.min(3.0,Math.round((mapZoom+delta)*100)/100));render()};
+ document.querySelector("#zoom-in").onclick=()=>zoom(.25);
+ document.querySelector("#zoom-out").onclick=()=>zoom(-.25);
+ document.querySelector("#zoom-reset").onclick=()=>{mapZoom=1.5;mapPanX=0;mapPanY=0;render()};
 
  document.querySelector("#planet-stats").innerHTML=[["MEAN TEMP",p.temperature+" °C"],["GRAVITY",p.gravity+" g"],["ATMOSPHERE",p.atmosphere],["PRESSURE",p.pressure+" atm"],["SURFACE WATER",p.water+"%"],["RADIATION",p.radiation+"%"],["SOLAR FLUX",p.solar+"%"]].map(([a,b])=>'<div class="stat"><small>'+a+'</small><strong>'+b+'</strong></div>').join("");
  let risks=[];if(p.atmosphere!=="Breathable")risks.push("Atmosphere is not safe for unprotected human activity.");if(p.temperature<-20||p.temperature>32)risks.push("Thermal conditions increase life-support demand.");if(p.radiation>65)risks.push("Elevated radiation threatens long-term surface operations.");
