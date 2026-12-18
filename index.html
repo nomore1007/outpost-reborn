@@ -329,6 +329,17 @@
 .structure-mark.building-farm .model-roof{left:2%;right:2%;bottom:61%;height:26%}
 .structure-mark.building-extractor .model-body,.structure-mark.building-atmo .model-body{left:22%;right:22%;height:60%}
 .structure-mark.building-extractor .model-roof,.structure-mark.building-atmo .model-roof{left:15%;right:15%;bottom:70%;height:22%}
+
+/* SVG isometric building models replace layered flat plates. */
+.structure-mark{inset:1% 0 0!important;display:grid!important;place-items:center!important;transform:none!important;overflow:visible!important;pointer-events:none}
+.facility-model{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 3px #000b);transform:translateY(-5%)}
+.facility-model path,.facility-model ellipse{vector-effect:non-scaling-stroke}
+.structure-mark .model-base,.structure-mark .model-body,.structure-mark .model-roof,.structure-mark .model-detail{display:none!important}
+.structure-mark.building-solar .facility-model{transform:translateY(-2%) scale(1.08)}
+.structure-mark.building-shield .facility-model{filter:drop-shadow(0 0 5px #63dce8) drop-shadow(0 5px 3px #000b)}
+.structure-mark.building-farm .facility-model{filter:drop-shadow(0 4px 3px #000b)}
+.structure-mark[data-level="2"] .facility-model{transform:translateY(-7%) scale(1.04)}
+.structure-mark[data-level="3"] .facility-model{transform:translateY(-10%) scale(1.08)}
 </style></head><body>
 <header class="top"><div><div class="brand">OUTPOST REBORN</div><small>COLONY OPERATIONS SYSTEM</small></div><small>SECTOR 07 · SANDBOX</small></header>
 <main><section><div class="head"><div><div class="eyebrow">PLANETARY SURFACE / <span id="planet-code">NE-01</span></div><h1 id="planet-name">New Eden</h1><small class="muted">Surface operations and site survey</small></div><div><small class="muted">SOL</small><div class="turn" id="turn">001</div></div></div>
@@ -345,6 +356,21 @@
 </aside></main>
 <script>
 "use strict";
+
+function facilityModel(type,level=1){
+ const palettes={solar:["#315c72","#17394d","#8fc7d2"],habitat:["#a6b59e","#526b68","#d6ddc3"],mine:["#b18b61","#594a3b","#d2ad7c"],farm:["#9dbb83","#416b4b","#d4e8c6"],extractor:["#8db9b7","#355a60","#d4eee0"],lab:["#9ebdc0","#405e68","#d8e9dc"],smelter:["#a47b58","#51453a","#d3a16d"],atmo:["#8eb5b4","#34575e","#d4e8dc"],shield:["#64bac2","#28536a","#c4faff"],warehouse:["#a9ad91","#53675f","#d5d5b5"],factory:["#9c9d8a","#485958","#c9cbb4"],foundry:["#a7825f","#514a40","#d8b17e"]};
+ const [front,side,top]=palettes[type]||palettes.habitat;
+ const roof=type==="habitat"?"M18 34 L50 12 L82 34 L82 42 L50 23 L18 42 Z":type==="farm"?"M10 34 L50 15 L90 34 L90 39 L50 24 L10 39 Z":type==="solar"?"M8 28 L50 9 L92 28 L92 34 L50 17 L8 34 Z":type==="shield"?"M17 34 Q50 -1 83 34 L83 39 Q50 8 17 39 Z": "M16 30 L50 12 L84 30 L84 37 L50 20 L16 37 Z";
+ let details="";
+ if(type==="solar") details='<path d="M15 29L50 13L85 29M27 34L50 23L73 34M36 39L50 32L64 39" stroke="#a9e3ed" stroke-width="2" fill="none"/>';
+ else if(type==="shield") details='<ellipse cx="50" cy="29" rx="18" ry="9" fill="none" stroke="#bafaff" stroke-width="2"/>';
+ else if(type==="farm") details='<path d="M28 40V31M40 45V27M52 45V27M64 40V31M76 36V30" stroke="#d8edb8" stroke-width="2"/>';
+ else if(type==="smelter"||type==="foundry") details='<path d="M61 18V4H70V23" fill="#3c4744" stroke="#d6b28b" stroke-width="2"/><path d="M64 4H70" stroke="#f0b16f" stroke-width="3"/>';
+ else if(type==="mine") details='<path d="M36 43V32Q50 18 64 32V43Z" fill="#15252a" stroke="#d0a979" stroke-width="2"/>';
+ else details='<path d="M39 37V27H48V37M56 37V27H65V37" fill="#213a40" stroke="#d5e3ce" stroke-width="1.5"/>';
+ const h=level===3?1.22:level===2?1.1:1;
+ return '<svg class="facility-model model-'+type+'" viewBox="0 0 100 76" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse cx="50" cy="65" rx="39" ry="8" fill="#071116" opacity=".65"/><g transform="translate(0 '+(level===3?-5:level===2?-2:0)+')"><path d="M15 38L50 55L85 38L85 54L50 72L15 54Z" fill="'+side+'" stroke="#182d32" stroke-width="1.5"/><path d="M50 55L85 38V54L50 72Z" fill="'+side+'" stroke="#182d32" stroke-width="1.5"/><path d="M15 38L50 21L85 38L50 55Z" fill="'+front+'" stroke="#d3dfc5" stroke-width="1.5"/><path d="'+roof+'" fill="'+top+'" stroke="#e0e9d7" stroke-width="1.6"/>'+details+'</g></svg>';
+}
 const defs={
  habitat:{name:"Habitat",icon:"⌂",cost:{metal:45,energy:10},terrain:["plain","crater","ridge"],turns:2},
  solar:{name:"Solar Array",icon:"⌁",cost:{metal:24,minerals:8},terrain:["plain","rock","crater","ridge","ice"],turns:1},
@@ -431,7 +457,7 @@ function render(){
  document.querySelector("#population").textContent=state.colony.population.toLocaleString();document.querySelector("#morale").textContent=state.colony.morale;document.querySelector("#morale-bar").style.width=state.colony.morale+"%";
  document.querySelector("#health").textContent=state.colony.health;document.querySelector("#health-bar").style.width=state.colony.health+"%";
  const map=document.querySelector("#map");map.style.transform="translate("+mapPanX+"px,"+mapPanY+"px) rotateX(54deg) rotateZ(45deg) scale("+mapZoom+")";document.querySelector("#zoom-level").textContent=Math.round(mapZoom*100)+"%";map.innerHTML="";
- state.tiles.forEach(t=>{const b=document.createElement("button");b.style.setProperty("--elevation",((t.elevation||0)*.7)+"px");b.className="tile "+t.terrain+(t.id===selected?" selected":"")+(t.projectId!==null?" projecting":"");const hasStructure=!!t.building,hasResource=t.minerals>=55||t.ice>=55;const show=mapLayer==="all"||(mapLayer==="resources"&&hasResource)||(mapLayer==="structures"&&hasStructure);b.classList.add(show?"layer-highlight":"layer-dim");const project=state.projects.find(x=>x.id===t.projectId);b.innerHTML="<span class='terrain-mark'>"+String(t.id+1).padStart(2,"0")+"</span>"+(t.building?"<span class='structure-mark building-"+t.building+"' data-level='"+(t.level||1)+"' aria-label='"+defs[t.building].name+"'><span class='model-base'></span><span class='model-body'></span><span class='model-roof'></span><span class='model-detail'></span></span>":project?"<span class='structure-mark building-project' aria-label='Construction site'><span class='model-base'></span><span class='model-body'></span><span class='model-roof'></span></span>":"");b.title="Grid "+(t.id+1)+" · "+t.terrain+" · minerals "+t.minerals+"% · ice "+t.ice+"%"+(t.building?" · "+defs[t.building].name:project?" · Building "+defs[project.building].name:"");if(!t.building&&!project&&(t.minerals>=65||t.ice>=65)){const dot=document.createElement("span");dot.className="deposit"+(t.ice>=65?" ice-node":"");dot.textContent=t.ice>=65&&t.minerals>=65?"◇◆":t.ice>=65?"❄":"◇";b.append(dot)}b.onclick=()=>{if(suppressTileClick){suppressTileClick=false;return}selected=t.id;render()};map.append(b)});
+ state.tiles.forEach(t=>{const b=document.createElement("button");b.style.setProperty("--elevation",((t.elevation||0)*.7)+"px");b.className="tile "+t.terrain+(t.id===selected?" selected":"")+(t.projectId!==null?" projecting":"");const hasStructure=!!t.building,hasResource=t.minerals>=55||t.ice>=55;const show=mapLayer==="all"||(mapLayer==="resources"&&hasResource)||(mapLayer==="structures"&&hasStructure);b.classList.add(show?"layer-highlight":"layer-dim");const project=state.projects.find(x=>x.id===t.projectId);b.innerHTML="<span class='terrain-mark'>"+String(t.id+1).padStart(2,"0")+"</span>"+(t.building?"<span class='structure-mark building-"+t.building+"' data-level='"+(t.level||1)+"' aria-label='"+defs[t.building].name+"'>"+facilityModel(t.building,t.level||1)+"</span>":project?"<span class='structure-mark building-project' aria-label='Construction site'>"+facilityModel('warehouse',1)+"</span>":"");b.title="Grid "+(t.id+1)+" · "+t.terrain+" · minerals "+t.minerals+"% · ice "+t.ice+"%"+(t.building?" · "+defs[t.building].name:project?" · Building "+defs[project.building].name:"");if(!t.building&&!project&&(t.minerals>=65||t.ice>=65)){const dot=document.createElement("span");dot.className="deposit"+(t.ice>=65?" ice-node":"");dot.textContent=t.ice>=65&&t.minerals>=65?"◇◆":t.ice>=65?"❄":"◇";b.append(dot)}b.onclick=()=>{if(suppressTileClick){suppressTileClick=false;return}selected=t.id;render()};map.append(b)});
  document.querySelector("#selection").textContent=selected===null?"No site selected":"SECTOR "+String(selected+1).padStart(3,"0")+" · "+state.tiles[selected].terrain.toUpperCase();
  document.querySelector("#build").disabled=selected===null||!!canBuild(state.tiles[selected],building);document.querySelector("#upgrade").disabled=selected===null||!state.tiles[selected].building||!!upgradeIssue(state.tiles[selected]);
  const groups=[
