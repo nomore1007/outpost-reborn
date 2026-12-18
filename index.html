@@ -380,6 +380,13 @@
 .tile .facility-model path{stroke-linejoin:round;stroke-linecap:round}
 .tile .facility-model path[stroke]{stroke-width:1.25}
 .tile .structure-mark.building-shield .facility-model{filter:drop-shadow(0 0 3px #3d929b) drop-shadow(0 7px 5px #000e)!important}
+
+/* Small engineered site details, varied deterministically by sector. */
+.tile .facility-model .site-pipe{fill:none;stroke:#91a69a;stroke-width:3}
+.tile .facility-model .site-light{fill:#e0c58b;stroke:#374a45;stroke-width:1}
+.tile .facility-model.variant-1{filter:drop-shadow(1px 7px 5px #000e)!important}
+.tile .facility-model.variant-2{filter:drop-shadow(-1px 6px 5px #000e)!important}
+.tile .facility-model.variant-3{filter:drop-shadow(0 8px 5px #000e)!important}
 </style></head><body>
 <header class="top"><div><div class="brand">OUTPOST REBORN</div><small>COLONY OPERATIONS SYSTEM</small></div><small>SECTOR 07 · SANDBOX</small></header>
 <main><section><div class="head"><div><div class="eyebrow">PLANETARY SURFACE / <span id="planet-code">NE-01</span></div><h1 id="planet-name">New Eden</h1><small class="muted">Surface operations and site survey</small></div><div><small class="muted">SOL</small><div class="turn" id="turn">001</div></div></div>
@@ -397,7 +404,7 @@
 <script>
 "use strict";
 
-function facilityModel(type,level=1){
+function facilityModel(type,level=1,variant=0){
  const palette={
   solar:["#526b70","#263f49","#173e55"],habitat:["#aeb8a3","#52645c","#d6d5b8"],mine:["#927456","#493f36","#b28a5c"],farm:["#789a72","#385c4b","#a8c9a0"],extractor:["#83a9a5","#36565a","#b8d2c5"],lab:["#8ca8a5","#405a60","#b8c9b9"],smelter:["#9b7656","#4c4037","#b88b60"],atmo:["#739b9c","#36565a","#a8c8bd"],shield:["#4e8990","#244a58","#80cbd0"],warehouse:["#929b83","#4b5b50","#b8b99b"],factory:["#858f84","#3f504d","#aeb9a8"],foundry:["#987454","#4a4038","#b58a62"]
  };
@@ -429,7 +436,22 @@ function facilityModel(type,level=1){
   details=mass(17,66,41,69)+'<path d="M20 43V26H34V43ZM43 40V18H57V40ZM66 43V26H80V43Z" fill="#68776a"/><path d="M22 27H32M45 19H55M68 27H78" stroke="#c5a27c" stroke-width="2"/><path d="M27 55V68M43 53V69M59 53V69M75 55V68" stroke="#253b3b" stroke-width="3"/>';
  }
  const lift=level===3?-7:level===2?-3:0;
- return '<svg class="facility-model model-'+type+'" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(0 '+lift+')">'+foundation+mass()+details+'</g></svg>';
+ const variation=variant%4;
+ const service=variation===0
+  ? '<path d="M17 74L29 68L37 72" fill="none" stroke="#a9b6a4" stroke-width="3"/><path d="M17 74L17 78" stroke="#d2c9a7" stroke-width="2"/>'
+  : variation===1
+  ? '<path d="M73 69L84 75L84 79" fill="none" stroke="#a9b6a4" stroke-width="3"/><circle cx="84" cy="79" r="2" fill="#d8bd83"/>'
+  : variation===2
+  ? '<path d="M15 69L24 73L24 78" fill="none" stroke="#a9b6a4" stroke-width="3"/><path d="M19 69V65H24V71" fill="#596b61"/>'
+  : '<path d="M76 70L86 65V72" fill="none" stroke="#a9b6a4" stroke-width="3"/><rect x="82" y="61" width="7" height="5" fill="#697d70"/>';
+ const accent=variation===0
+  ? '<path d="M46 76V69H54V76" fill="#c2b48b"/>'
+  : variation===1
+  ? '<path d="M42 76V70H47V76M53 76V70H58V76" fill="#8fa69a"/>'
+  : variation===2
+  ? '<path d="M48 76V66H53V76" fill="#b5c4ad"/>'
+  : '<path d="M40 76V71H45V76M56 76V71H61V76" fill="#b6a17e"/>';
+ return '<svg class="facility-model model-'+type+' variant-'+variation+'" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(0 '+lift+')">'+foundation+mass()+details+service+accent+'</g></svg>';
 }
 const defs={
  habitat:{name:"Habitat",icon:"⌂",cost:{metal:45,energy:10},terrain:["plain","crater","ridge"],turns:2},
@@ -517,7 +539,7 @@ function render(){
  document.querySelector("#population").textContent=state.colony.population.toLocaleString();document.querySelector("#morale").textContent=state.colony.morale;document.querySelector("#morale-bar").style.width=state.colony.morale+"%";
  document.querySelector("#health").textContent=state.colony.health;document.querySelector("#health-bar").style.width=state.colony.health+"%";
  const map=document.querySelector("#map");map.style.transform="translate("+mapPanX+"px,"+mapPanY+"px) rotateX(54deg) rotateZ(45deg) scale("+mapZoom+")";document.querySelector("#zoom-level").textContent=Math.round(mapZoom*100)+"%";map.innerHTML="";
- state.tiles.forEach(t=>{const b=document.createElement("button");b.style.setProperty("--elevation",((t.elevation||0)*.7)+"px");b.className="tile "+t.terrain+(t.id===selected?" selected":"")+(t.projectId!==null?" projecting":"");const hasStructure=!!t.building,hasResource=t.minerals>=55||t.ice>=55;const show=mapLayer==="all"||(mapLayer==="resources"&&hasResource)||(mapLayer==="structures"&&hasStructure);b.classList.add(show?"layer-highlight":"layer-dim");const project=state.projects.find(x=>x.id===t.projectId);b.innerHTML="<span class='terrain-mark'>"+String(t.id+1).padStart(2,"0")+"</span>"+(t.building?"<span class='structure-mark building-"+t.building+"' data-level='"+(t.level||1)+"' aria-label='"+defs[t.building].name+"'>"+facilityModel(t.building,t.level||1)+"</span>":project?"<span class='structure-mark building-project' aria-label='Construction site'>"+facilityModel('warehouse',1)+"</span>":"");b.title="Grid "+(t.id+1)+" · "+t.terrain+" · minerals "+t.minerals+"% · ice "+t.ice+"%"+(t.building?" · "+defs[t.building].name:project?" · Building "+defs[project.building].name:"");if(!t.building&&!project&&(t.minerals>=65||t.ice>=65)){const dot=document.createElement("span");dot.className="deposit"+(t.ice>=65?" ice-node":"");dot.textContent=t.ice>=65&&t.minerals>=65?"◇◆":t.ice>=65?"❄":"◇";b.append(dot)}b.onclick=()=>{if(suppressTileClick){suppressTileClick=false;return}selected=t.id;render()};map.append(b)});
+ state.tiles.forEach(t=>{const b=document.createElement("button");b.style.setProperty("--elevation",((t.elevation||0)*.7)+"px");b.className="tile "+t.terrain+(t.id===selected?" selected":"")+(t.projectId!==null?" projecting":"");const hasStructure=!!t.building,hasResource=t.minerals>=55||t.ice>=55;const show=mapLayer==="all"||(mapLayer==="resources"&&hasResource)||(mapLayer==="structures"&&hasStructure);b.classList.add(show?"layer-highlight":"layer-dim");const project=state.projects.find(x=>x.id===t.projectId);b.innerHTML="<span class='terrain-mark'>"+String(t.id+1).padStart(2,"0")+"</span>"+(t.building?"<span class='structure-mark building-"+t.building+"' data-level='"+(t.level||1)+"' aria-label='"+defs[t.building].name+"'>"+facilityModel(t.building,t.level||1,t.id)+"</span>":project?"<span class='structure-mark building-project' aria-label='Construction site'>"+facilityModel('warehouse',1,t.id)+"</span>":"");b.title="Grid "+(t.id+1)+" · "+t.terrain+" · minerals "+t.minerals+"% · ice "+t.ice+"%"+(t.building?" · "+defs[t.building].name:project?" · Building "+defs[project.building].name:"");if(!t.building&&!project&&(t.minerals>=65||t.ice>=65)){const dot=document.createElement("span");dot.className="deposit"+(t.ice>=65?" ice-node":"");dot.textContent=t.ice>=65&&t.minerals>=65?"◇◆":t.ice>=65?"❄":"◇";b.append(dot)}b.onclick=()=>{if(suppressTileClick){suppressTileClick=false;return}selected=t.id;render()};map.append(b)});
  document.querySelector("#selection").textContent=selected===null?"No site selected":"SECTOR "+String(selected+1).padStart(3,"0")+" · "+state.tiles[selected].terrain.toUpperCase();
  document.querySelector("#build").disabled=selected===null||!!canBuild(state.tiles[selected],building);document.querySelector("#upgrade").disabled=selected===null||!state.tiles[selected].building||!!upgradeIssue(state.tiles[selected]);
  const groups=[
