@@ -316,17 +316,18 @@ const mapStage=document.querySelector(".map-stage"),mapSurface=document.querySel
 mapStage.addEventListener("pointerdown",e=>{
  if(e.button!==0&&e.pointerType==="mouse")return;
  panPointer={id:e.pointerId,x:e.clientX,y:e.clientY,startX:mapPanX,startY:mapPanY};
- panMoved=false;mapStage.setPointerCapture(e.pointerId);
+ panMoved=false;
 });
 mapStage.addEventListener("pointermove",e=>{
  if(!panPointer||e.pointerId!==panPointer.id)return;
  const dx=e.clientX-panPointer.x,dy=e.clientY-panPointer.y;
- if(Math.abs(dx)+Math.abs(dy)>4)panMoved=true;
+ if(Math.abs(dx)+Math.abs(dy)>4&&!panMoved){panMoved=true;mapStage.setPointerCapture(e.pointerId)}
  if(!panMoved)return;
- mapPanX=panPointer.startX+dx;mapPanY=panPointer.startY+dy;
+ const oldX=mapPanX,oldY=mapPanY;mapPanX=panPointer.startX+dx;mapPanY=panPointer.startY+dy;
  const stage=mapStage.getBoundingClientRect(),surface=mapSurface.getBoundingClientRect(),margin=stage.width*.12;
- const minX=stage.left+margin-surface.right+mapPanX,maxX=stage.right-margin-surface.left+mapPanX;
- const minY=stage.top+margin-surface.bottom+mapPanY,maxY=stage.bottom-margin-surface.top+mapPanY;
+ const baseLeft=surface.left-oldX,baseRight=surface.right-oldX,baseTop=surface.top-oldY,baseBottom=surface.bottom-oldY;
+ const minX=stage.left+margin-baseRight,maxX=stage.right-margin-baseLeft;
+ const minY=stage.top+margin-baseBottom,maxY=stage.bottom-margin-baseTop;
  mapPanX=Math.min(maxX,Math.max(minX,mapPanX));mapPanY=Math.min(maxY,Math.max(minY,mapPanY));
  mapSurface.style.setProperty("--pan-x",mapPanX+"px");mapSurface.style.setProperty("--pan-y",mapPanY+"px");
  mapStage.classList.add("is-panning");
